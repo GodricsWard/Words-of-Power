@@ -101,7 +101,7 @@
     }
   ],
   "url": "https://github.com/GodricsWard/WOPVTT",
-  "manifest": "https://raw.githubusercontent.com/GodricsWard/WOPVTT/main/system.json",
-  "download": "https://github.com/GodricsWard/WOPVTT/releases/latest/download/words-of-power.zip",
-  "changelog": "https://github.com/GodricsWard/WOPVTT/blob/main/CHANGELOG.md"
+  "manifest": "https://raw.githubusercontent.com/GodricsWard/Words-of-Power/main/system.json",
+  "download": "https://github.com/GodricsWard/Words-of-Power/releases/latest/download/words-of-power.zip",
+  "changelog": "https://github.com/GodricsWard/Words-of-Power/blob/main/CHANGELOG.md"
 }
