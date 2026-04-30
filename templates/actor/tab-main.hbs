@@ -1,0 +1,91 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+
+  <!-- Combat stats -->
+  <div class="main-top-row">
+    <div class="stat-block combat-stats-block">
+      <h3 class="block-title">Combat</h3>
+      <div class="combat-stats-grid">
+        {{#each (array "walkspeed" "action" "reaction" "weaponspeed" "initiative" "spellpower" "manaregen")}}
+        <div class="combat-stat-cell">
+          <span class="combat-stat-label">{{this}}</span>
+          <span class="combat-stat-value derived">{{lookup @root.system.combat this}}</span>
+        </div>
+        {{/each}}
+        {{#if system.spellDC}}
+        <div class="combat-stat-cell highlight">
+          <span class="combat-stat-label">Spell DC</span>
+          <span class="combat-stat-value derived">{{system.spellDC}}</span>
+        </div>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+
+  <!-- Attributes & Perception (rollable) -->
+  <div class="main-stats-row">
+    <div class="stat-block">
+      <h3 class="block-title">Attributes</h3>
+      {{#each attributeList}}
+      <div class="attr-row" data-key="{{key}}">
+        <a class="attr-label {{ @root.rollable }}" data-action="roll" data-type="attribute" data-tooltip="Roll {{label}} (Shift: Adv/Dis/Bonus)">{{label}}</a>
+        {{#if @root.editMode}}
+        <input type="number" name="system.attributes.{{key}}" value="{{value}}" class="attr-input" />
+        {{else}}
+        <span class="attr-display {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}">
+          {{#if (gt value 0)}}+{{/if}}{{value}}
+        </span>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    <div class="stat-block">
+      <h3 class="block-title">Perception</h3>
+      {{#each perceptionList}}
+      <div class="attr-row" data-key="{{key}}">
+        <a class="attr-label {{ @root.rollable }}" data-action="roll" data-type="perception" data-tooltip="Roll {{label}} (Shift: Adv/Dis/Bonus)">{{label}}</a>
+        {{#if @root.editMode}}
+        <input type="number" name="system.perception.{{key}}" value="{{value}}" class="attr-input" />
+        {{else}}
+        <span class="attr-display {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}">
+          {{#if (gt value 0)}}+{{/if}}{{value}}
+        </span>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Movement bar -->
+  <div class="movement-bar">
+    <div class="move-pip"><i class="fas fa-person-walking"></i><span class="move-val">{{system.movement.walk}}m</span><span class="move-lbl">Walk</span></div>
+    <div class="move-pip"><i class="fas fa-mountain"></i><span class="move-val">{{system.movement.climb}}m</span><span class="move-lbl">Climb</span></div>
+    <div class="move-pip"><i class="fas fa-water"></i><span class="move-val">{{system.movement.swim}}m</span><span class="move-lbl">Swim</span></div>
+    <div class="move-pip"><i class="fas fa-arrow-up"></i><span class="move-val">{{system.movement.hjump}}m</span><span class="move-lbl">H.Jump</span></div>
+    <div class="move-pip"><i class="fas fa-arrows-left-right"></i><span class="move-val">{{system.movement.ljump}}m</span><span class="move-lbl">L.Jump</span></div>
+  </div>
+
+  <!-- Equipped Items (all types) -->
+  <div class="stat-block">
+    <h3 class="block-title">Equipped</h3>
+    <div class="item-list">
+      {{#each equippedItems}}
+      <div class="item-row" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        {{#if (eq type "weapon")}}<span class="item-detail">{{system.damage}} {{system.damageType}}</span>{{/if}}
+        {{#if (eq type "armour")}}<span class="item-detail armour-detail">AV +{{system.av}}</span>{{/if}}
+        {{#if (eq type "gear")}}<span class="item-detail">{{system.notes}}</span>{{/if}}
+        <span class="item-type-pip">{{type}}</span>
+        {{#if (eq type "weapon")}}
+        <a class="roll-btn {{ @root.rollable }}" data-action="roll" data-type="attack" data-tooltip="Attack Roll (Shift: Advantage/Disadvantage)"><i class="fas fa-dice-d20"></i></a>
+        <a class="roll-btn {{ @root.rollable }}" data-action="roll" data-type="damage" data-tooltip="Damage (Shift=Crit)"><i class="fas fa-burst"></i></a>
+        {{/if}}
+        <a class="equip-toggle equipped" data-action="toggleEquip" data-tooltip="Unequip"><i class="fas fa-times"></i></a>
+      </div>
+      {{/each}}
+      {{#unless equippedItems.length}}
+      <p class="empty-hint">No items equipped — equip from Inventory tab</p>
+      {{/unless}}
+    </div>
+  </div>
+</section>

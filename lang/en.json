@@ -1,0 +1,53 @@
+{
+  "WOP": {
+    "SheetActor": "Words of Power Actor Sheet",
+    "SheetItem": "Words of Power Item Sheet",
+
+    "AttrStr": "Strength",
+    "AttrAgi": "Agility",
+    "AttrCon": "Constitution",
+    "AttrInt": "Intelligence",
+    "AttrWil": "Willpower",
+
+    "PercHearing": "Hearing",
+    "PercSight": "Sight",
+    "PercSmell": "Smell",
+    "PercArcane": "Arcane",
+
+    "CombatWalkSpeed": "Walk Speed",
+    "CombatAction": "Actions",
+    "CombatReaction": "Reactions",
+    "CombatWeaponSpeed": "Weapon Speed",
+    "CombatInitiative": "Initiative",
+    "CombatSpellPower": "Spell Power",
+    "CombatManaRegen": "Mana Regen",
+
+    "ThreshMinor": "Minor",
+    "ThreshModerate": "Moderate",
+    "ThreshMajor": "Major",
+
+    "SizeTiny": "Tiny",
+    "SizeSmall": "Small",
+    "SizeMedium": "Medium",
+    "SizeLarge": "Large",
+    "SizeHuge": "Huge",
+
+    "SettingCritDamage": "Critical Hit Damage",
+    "SettingCritDamageHint": "Flat bonus damage dealt on a critical hit (default: 5)"
+  },
+  "TYPES": {
+    "Actor": {
+      "character": "Character",
+      "npc": "NPC"
+    },
+    "Item": {
+      "weapon": "Weapon",
+      "armour": "Armour",
+      "gear": "Gear",
+      "spell": "Spell",
+      "trait": "Trait",
+      "skill": "Skill",
+      "weaponskill": "Weapon Skill"
+    }
+  }
+}

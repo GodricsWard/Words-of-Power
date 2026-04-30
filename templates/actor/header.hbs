@@ -1,0 +1,64 @@
+<div class="wop-header">
+  <div class="portrait-frame">
+    <img class="profile-img" src="{{document.img}}" data-edit="img" title="{{document.name}}" />
+  </div>
+  <div class="header-fields">
+    <div class="header-top-row">
+      <h1 class="charname"><input name="name" type="text" value="{{document.name}}" placeholder="Character Name" /></h1>
+      <div class="header-tools">
+        <button type="button" class="header-tool-btn edit-btn {{#if editMode}}active{{/if}}" data-action="toggleEdit" data-tooltip="{{#if editMode}}Lock Sheet{{else}}Edit Sheet{{/if}}">
+          <i class="fas {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i>
+        </button>
+        {{#if isCharacter}}<button type="button" class="header-tool-btn" data-action="openWizard" data-tooltip="Character Wizard"><i class="fas fa-hat-wizard"></i></button>{{/if}}
+        <button type="button" class="header-tool-btn" data-action="openSpellCalc" data-tooltip="Spell Calculator"><i class="fas fa-wand-sparkles"></i></button>
+        <button type="button" class="header-tool-btn end-round-btn" data-action="endRound" data-tooltip="End of Round (mana drain/regen)"><i class="fas fa-hourglass-end"></i></button>
+      </div>
+    </div>
+    <div class="header-row">
+      <div class="header-field"><label>Species</label><input type="text" name="system.species" value="{{system.species}}" /></div>
+      {{#if isCharacter}}<div class="header-field"><label>Background</label><input type="text" name="system.background" value="{{system.background}}" /></div>{{/if}}
+      <div class="header-field narrow"><label>Level</label><input type="number" name="system.level" value="{{system.level}}" min="1" /></div>
+      {{#if isCharacter}}
+      <div class="header-field narrow"><label>XP</label><input type="number" name="system.xp" value="{{system.xp}}" min="0" /></div>
+      <div class="header-field narrow"><label>CP</label><input type="number" name="system.cp" value="{{system.cp}}" /></div>
+      {{/if}}
+    </div>
+    <!-- Resources + Defence bar (always visible) -->
+    <div class="header-vitals">
+      <div class="resource hp">
+        <label>HP</label>
+        <div class="resource-bar">
+          <input type="number" name="system.health.value" value="{{system.health.value}}" min="0" max="{{system.health.max}}" />
+          <span class="sep">/</span>
+          {{#if editMode}}
+          <input type="number" name="system.health.max" value="{{system.health.max}}" min="0" class="resource-max-input" />
+          {{else}}
+          <span class="resource-max">{{system.health.max}}</span>
+          {{/if}}
+        </div>
+      </div>
+      <div class="resource mp">
+        <label>Mana</label>
+        <div class="resource-bar">
+          <input type="number" name="system.mana.value" value="{{system.mana.value}}" min="0" max="{{system.mana.max}}" />
+          <span class="sep">/</span>
+          {{#if editMode}}
+          <input type="number" name="system.mana.max" value="{{system.mana.max}}" min="0" class="resource-max-input" />
+          {{else}}
+          <span class="resource-max">{{system.mana.max}}</span>
+          {{/if}}
+        </div>
+        {{#if manaDrain}}
+        <span class="mana-drain-indicator" data-tooltip="Drain: {{manaDrain}} | Regen: {{system.combat.manaregen}} | Net: {{manaNet}}/turn">
+          {{#if (lt manaNet 0)}}⚠{{else}}↑{{/if}}{{manaNet}}/t
+        </span>
+        {{/if}}
+      </div>
+      <div class="header-defence">
+        <div class="def-pip minor"><span class="def-label">Min</span><span class="def-val">{{system.defence.minor}}</span></div>
+        <div class="def-pip moderate"><span class="def-label">Mod</span><span class="def-val">{{system.defence.moderate}}</span></div>
+        <div class="def-pip major"><span class="def-label">Maj</span><span class="def-val">{{system.defence.major}}</span></div>
+      </div>
+    </div>
+  </div>
+</div>

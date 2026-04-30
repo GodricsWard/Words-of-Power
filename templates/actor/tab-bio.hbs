@@ -1,0 +1,20 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+  <div class="bio-section">
+    <h3 class="block-title">Biography</h3>
+    {{#if isEditable}}
+    <prose-mirror name="system.biography" value="{{system.biography}}" document-uuid="{{document.uuid}}" class="sized" compact>{{{enrichedBio}}}</prose-mirror>
+    {{else}}
+    <div class="editor-content">{{{enrichedBio}}}</div>
+    {{/if}}
+  </div>
+  {{#if isCharacter}}
+  <div class="bio-section">
+    <h3 class="block-title">Notes</h3>
+    {{#if isEditable}}
+    <prose-mirror name="system.notes" value="{{system.notes}}" document-uuid="{{document.uuid}}" class="sized" compact>{{{enrichedNotes}}}</prose-mirror>
+    {{else}}
+    <div class="editor-content">{{{enrichedNotes}}}</div>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

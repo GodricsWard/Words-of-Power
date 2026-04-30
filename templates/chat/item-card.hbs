@@ -1,0 +1,19 @@
+<div class="wop-chat-card {{item.type}}">
+  <header class="card-header">
+    <img src="{{item.img}}" class="card-img" />
+    <h3 class="card-name">{{item.name}}</h3>
+    <span class="card-type">{{item.type}}</span>
+  </header>
+  <div class="card-body">
+    {{#if (eq item.type "weapon")}}
+    <div class="card-props"><span><strong>Damage:</strong> {{system.damage}} {{system.damageType}}</span><span><strong>Speed:</strong> {{system.attackSpeed}}</span></div>
+    {{/if}}
+    {{#if (eq item.type "armour")}}
+    <div class="card-props"><span><strong>AV:</strong> {{system.av}}{{#if system.bonusMinor}} (Min+{{system.bonusMinor}}){{/if}}{{#if system.bonusModerate}} (Mod+{{system.bonusModerate}}){{/if}}{{#if system.bonusMajor}} (Maj+{{system.bonusMajor}}){{/if}}</span><span><strong>Type:</strong> {{system.category}}</span></div>
+    {{/if}}
+    {{#if (eq item.type "spell")}}
+    <div class="card-props"><span><strong>Tier {{system.tier}}</strong> {{system.school}}</span><span><strong>Mana:</strong> {{system.manaCast}}</span></div>
+    {{/if}}
+    {{#if system.description}}<div class="card-desc">{{{system.description}}}</div>{{/if}}
+  </div>
+</div>

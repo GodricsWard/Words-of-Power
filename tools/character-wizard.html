@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Character Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══════ LOGIN SCREEN ═══════ -->
+<div class="screen" id="screen-login">
+  <div class="screen-card">
+    <div class="screen-logo">⚔ Grimoire</div>
+    <div class="screen-sub">A Chronicle of Heroes &amp; Legends</div>
+    <div class="screen-err" id="login-err"></div>
+    <div class="screen-field">
+      <label class="screen-label">Username</label>
+      <input class="screen-input" id="login-username" type="text" placeholder="Enter your name…" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="screen-field">
+      <label class="screen-label">Password</label>
+      <input class="screen-input" id="login-password" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="screen-btn" onclick="doLogin()">Enter the Realm</button>
+    <div class="screen-link">No account? <span onclick="showScreen('register')">Create one</span></div>
+  </div>
+</div>
+
+<!-- ═══════ REGISTER SCREEN ═══════ -->
+<div class="screen hidden" id="screen-register">
+  <div class="screen-card">
+    <div class="screen-logo">⚔ Grimoire</div>
+    <div class="screen-sub">Begin your chronicle</div>
+    <div class="screen-err" id="register-err"></div>
+    <div class="screen-field">
+      <label class="screen-label">Username</label>
+      <input class="screen-input" id="reg-username" type="text" placeholder="Choose a name…" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <div class="screen-field">
+      <label class="screen-label">Password</label>
+      <input class="screen-input" id="reg-password" type="password" placeholder="Choose a password…" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <div class="screen-field">
+      <label class="screen-label">Confirm Password</label>
+      <input class="screen-input" id="reg-confirm" type="password" placeholder="Repeat password…" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <button class="screen-btn" onclick="doRegister()">Create Account</button>
+    <div class="screen-link">Already have an account? <span onclick="showScreen('login')">Sign in</span></div>
+  </div>
+</div>
+
+<!-- ═══════ ROSTER SCREEN ═══════ -->
+<div class="screen hidden" id="screen-roster">
+  <div class="screen-card roster-card">
+    <div class="roster-header">
+      <div>
+        <div class="screen-logo" style="text-align:left;font-size:18px;margin-bottom:2px;">⚔ Grimoire</div>
+        <div class="roster-user">Signed in as <span id="roster-username">—</span></div>
+      </div>
+      <button class="screen-btn sec" onclick="doLogout()" style="width:auto;padding:6px 16px;font-size:9px;">Sign Out</button>
+    </div>
+    <div class="screen-divider"></div>
+    <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;">Your Characters</div>
+    <div class="char-grid" id="char-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════ CHARACTER CREATION WIZARD ═══════ -->
+<div class="screen hidden" id="screen-wizard">
+  <div class="screen-card wizard-card" style="width:680px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="wz-back-btn" onclick="goToRoster()" title="Back to characters">‹ Characters</button>
+        <div class="screen-logo" style="font-size:16px;margin-bottom:0;">New Character</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="screen-btn sec" style="width:auto;padding:6px 14px;font-size:10px;font-family:'Cinzel',serif;letter-spacing:1px;" onclick="wzRandomise()" title="Randomise all choices and get +150 bonus XP">🎲 Randomise</button>
+        <div class="wz-cp-banner" id="wz-cp-banner">
+        <span class="wz-cp-label">Character Points</span>
+        <span class="wz-cp-val" id="wz-cp-remaining">0</span>
+        <span class="wz-cp-label">remaining</span>
+        </div>
+      </div>
+    </div>
+    <div class="wizard-progress" id="wizard-progress"></div>
+    <div class="wz-edge-nav wz-edge-left" id="wz-edge-left" onclick="wzEdgeNav(-1)"><span class="wz-edge-icon">‹</span></div>
+    <div class="wz-edge-nav wz-edge-right" id="wz-edge-right" onclick="wzEdgeNav(1)"><span class="wz-edge-icon">›</span></div>
+
+    <!-- STEP 1: Identity — Name, Level, Gender, Species, Starting Wealth -->
+    <div class="wizard-step active" id="wz-step-1">
+      <div class="wizard-step-title">Who are you?</div>
+      <div class="wizard-step-sub">Name your character, choose your species, and set your starting level.</div>
+
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:12px;">
+        <div style="flex:1;">
+          <div class="screen-field">
+            <label class="screen-label">Character Name</label>
+            <input class="screen-input" id="wz-name" type="text" placeholder="Aldric the Bold…">
+          </div>
+          <div class="wizard-grid">
+            <div class="screen-field">
+              <label class="screen-label">Gender</label>
+              <select class="screen-input" id="wz-gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="">Other</option>
+              </select>
+            </div>
+            <div class="screen-field">
+              <label class="screen-label">Starting Level</label>
+              <input class="screen-input" id="wz-level" type="number" min="1" max="20" value="1" oninput="wzRecalcCP()">
+            </div>
+          </div>
+          <div class="screen-field">
+            <label class="screen-label">Starting Wealth</label>
+            <select class="screen-input" id="wz-wealth" onchange="wzUpdateWealth()">
+              <option value="0">Destitute (0 gp)</option>
+              <option value="5">Poverty (5 gp)</option>
+              <option value="15" selected>Common (15 gp)</option>
+              <option value="30">Comfortable (30 gp)</option>
+              <option value="60">Wealthy (60 gp)</option>
+              <option value="100">Affluent (100 gp)</option>
+              <option value="200">Noble (200 gp)</option>
+              <option value="500">Aristocrat (500 gp)</option>
+              <option value="1000">Oligarch (1,000 gp)</option>
+            </select>
+          </div>
+        </div>
+        <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="wz-portrait-box" id="wz-portrait-box" onclick="document.getElementById('wz-portrait-upload').click()" title="Click to upload portrait">
+            <img id="wz-portrait-img" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="">
+            <div id="wz-portrait-ph" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text3);">
+              <span style="font-size:28px;">🧙</span>
+              <span style="font-size:9px;font-family:'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;">Add Portrait</span>
+            </div>
+          </div>
+          <input type="file" id="wz-portrait-upload" accept="image/*" style="display:none;" onchange="wzLoadPortrait(event)">
+          <button class="screen-btn sec" style="width:auto;padding:3px 10px;font-size:9px;" onclick="document.getElementById('wz-portrait-upload').click()">Upload</button>
+        </div>
+      </div>
+
+      <div class="screen-field">
+        <label class="screen-label">Species</label>
+        <div id="wz-species-selected" style="margin-bottom:8px;"></div>
+        <button class="wz-toggle-btn" id="exp-species-btn" onclick="wzToggleExpPanel('exp-species')"><span class="toggle-arrow">▼</span> Choose Species</button>
+        <div class="wz-expandable" id="exp-species">
+          
+          <div class="wz-exp-body" id="exp-species-panel"></div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(160,120,32,0.07);border:1px solid rgba(160,120,32,0.25);border-radius:6px;">
+        <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin-bottom:4px;">Character Points</div>
+        <div style="font-size:12px;color:var(--text2);font-family:'IM Fell English',Georgia,serif;" id="wz-cp-explainer">—</div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Background -->
+    <div class="wizard-step" id="wz-step-2">
+      <div class="wizard-step-title">Who are you?</div>
+      <div class="wizard-step-sub">Build your character's history across three chapters — then choose a background that defines their skills.</div>
+
+      <!-- Three story modals -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-family:Cinzel,serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);">Your Story</div>
+        <button onclick="wzRandomiseBackground()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid var(--gold);border-radius:6px;background:rgba(200,150,44,0.08);color:var(--gold);cursor:pointer;">
+          ⚄ Randomise Background
+        </button>
+      </div>
+      <div id="wz-story-cards" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+
+      <!-- Background chooser -->
+      <div class="screen-field">
+        <div id="wz-bg-selected" style="margin-bottom:10px;"></div>
+      </div>
+
+      <!-- Backstory box — always visible on background tab -->
+      <div id="wz-backstory-box" style="margin-top:8px;padding:14px;border:1px solid var(--parch-shadow);border-radius:8px;background:var(--parch-0);"></div>
+
+      <!-- Hidden containers for exp panel compatibility -->
+      <div id="exp-bg" style="display:none;"><div id="exp-bg-list"></div></div>
+      <div id="exp-custombg" style="display:none;"><div id="wz-custombg-panel"></div></div>
+    </div>
+
+    <!-- STEP 3: Attributes, Perception, Combat -->
+    <div class="wizard-step" id="wz-step-3">
+      <div class="wizard-step-title">Attributes</div>
+      <div class="wizard-step-sub">Spend CP on attributes, senses, and combat statistics to define your capabilities.</div>
+      <div style="" id="wz-step3-panels"></div>
+    </div>
+
+    <!-- STEP 4: Skills & Languages -->
+    <div class="wizard-step" id="wz-step-4">
+      <div class="wizard-step-title">What do you know?</div>
+      <div class="wizard-step-sub">Spend CP on trained skills and languages.</div>
+
+      <div style="" id="wz-step4-panels"></div>
+    </div>
+
+    <!-- STEP 5: Traits & Abilities -->
+    <div class="wizard-step" id="wz-step-5">
+      <div class="wizard-step-title">Traits &amp; Abilities</div>
+      <div class="wizard-step-sub">Define your personality, choose physical traits, and record your character&#39;s defining qualities.</div>
+      <div style="" id="wz-traits-panel"></div>
+    </div>
+
+    <!-- STEP 6: Words of Power & Spells -->
+    <div class="wizard-step" id="wz-step-6">
+      <div class="wizard-step-title">What magic do you wield?</div>
+      <div class="wizard-step-sub">Learn Words of Power and choose your starting spells.</div>
+
+      <div style="" id="wz-step6-panels"></div>
+    </div>
+
+    <!-- STEP 7: Weapon Skills & Armour -->
+    <div class="wizard-step" id="wz-step-7">
+      <div class="wizard-step-title">How do you fight?</div>
+      <div class="wizard-step-sub">Choose weapon proficiencies and armour training.</div>
+
+      <div style="" id="wz-step7-panels"></div>
+    </div>
+
+    <!-- STEP 8: Inventory — Buy Starting Equipment -->
+    <div class="wizard-step" id="wz-step-8">
+      <div class="wizard-step-title">Equip for the road</div>
+      <div class="wizard-step-sub">Spend your starting gold on equipment, supplies, and gear.</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 14px;background:rgba(160,120,32,0.07);border:1px solid rgba(160,120,32,0.25);border-radius:6px;">
+        <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);">Gold Remaining</div>
+        <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--accent2);" id="wz-gold-remaining">0</div>
+        <div style="font-size:11px;color:var(--text3);">gp</div>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;" id="wz-shop-tabs"></div>
+      <div style="" id="wz-shop-list"></div>
+      <div style="margin-top:10px;">
+        <div style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Your Cart</div>
+        <div id="wz-cart" style="display:flex;flex-direction:column;gap:4px;max-height:20vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- STEP 9: Review -->
+    <div class="wizard-step" id="wz-step-9">
+      <div class="wizard-step-title">Ready for adventure?</div>
+      <div class="wizard-step-sub">Review your choices before entering the world.</div>
+      <div id="wz-review" style="display:flex;flex-direction:column;gap:4px;max-height:54vh;overflow-y:auto;"></div>
+    </div>
+
+    <div class="wizard-nav" id="wizard-nav"></div>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none;">
+
+  <!-- ══ TOPBAR ══════════════════════════════════════════════════ -->
+  <div class="topbar">
+    <button class="topbar-back-btn" onclick="goToRoster()" title="Back to character list">← Characters</button>
+
+    <div class="topbar-nav">
+      <div class="topbar-tab active" onclick="switchTopTab('stats',this)">Stats</div>
+      <div class="topbar-tab" onclick="switchTopTab('features',this)">Features</div>
+      <div class="topbar-tab" onclick="switchTopTab('spells',this)">Magic</div>
+      <div class="topbar-tab" onclick="switchTopTab('inventory',this)">Inventory</div>
+      <div class="topbar-tab" onclick="switchTopTab('notes',this)">Notes</div>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <!-- CP -->
+    <div class="cp-panel">
+      <span class="cp-label">CP</span>
+      <div class="cp-display">
+        <span class="cp-available" id="cp-available">0</span>
+        <span class="cp-sep">/</span>
+        <input class="cp-total-inp" id="cp-total" type="number" min="0" value="0" oninput="updateCP()" title="Total character points">
+      </div>
+      <div class="cp-btns">
+        <button class="cp-btn spend" onclick="spendCP(1)" title="Spend 1 point">−</button>
+        <button class="cp-btn gain" onclick="gainCP(1)" title="Gain 1 point">+</button>
+      </div>
+      <span class="cp-hint" id="cp-hint">0 spent</span>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <!-- Level + XP -->
+    <div class="topbar-level-xp">
+      <div class="topbar-level-wrap">
+        <span class="topbar-level-lbl">LVL</span>
+        <input class="topbar-level-inp" id="level-inp" type="number" min="1" max="99" value="1"
+          oninput="recalcVitals();updateXPBar()" title="Character Level">
+      </div>
+      <div class="topbar-xp-wrap">
+        <div class="topbar-xp-row">
+          <span class="topbar-xp-lbl">XP</span>
+          <input class="topbar-xp-cur" id="xp-cur" type="number" min="0" value="0" oninput="updateXPBar()" title="Current XP">
+          <span class="topbar-xp-sep">/</span>
+          <input class="topbar-xp-max" id="xp-max" type="number" min="1" value="1000" oninput="updateXPBar()" title="Next level XP">
+        </div>
+        <div class="xp-bar-wrap" style="height:4px;margin-top:2px;">
+          <div class="xp-bar-fill" id="xp-bar" style="width:0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-divider"></div>
+    <span class="char-name-top" id="char-name-display">Unnamed Hero</span>
+  </div>
+
+  <div class="body">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+    <div class="sidebar mobile-collapsed">
+
+      <!-- Portrait -->
+      <div class="portrait-section">
+        <div class="portrait-box" onclick="document.getElementById('portrait-upload').click()">
+          <div class="portrait-ph" id="portrait-placeholder">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6878a0" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>Click to add portrait</span>
+          </div>
+          <img id="portrait-img" style="display:none;" alt="">
+        </div>
+        <input type="file" id="portrait-upload" accept="image/*" onchange="loadPortrait(event)">
+      </div>
+
+      <!-- Attributes -->
+      <div class="sb-section">
+        <div class="sb-head">Attributes</div>
+        <div id="attributes"></div>
+      </div>
+
+      <!-- hidden compat -->
+      <div style="display:none;"><div id="conditions"></div></div>
+
+    </div><!-- /sidebar -->
+
+    <!-- ══ MAIN ══════════════════════════════════════════════════ -->
+    <div class="main">
+
+      <!-- ── STATS PAGE ────────────────────────────────────────── -->
+      <div class="page-section active" id="page-stats">
+
+        <!-- Identity row -->
+        <div class="sheet-identity-bar">
+          <div class="identity-name-wrap">
+            <label class="stats-field-label">Character Name</label>
+            <input class="stats-name-inp" type="text" placeholder="Enter name…" oninput="updateNameDisplay(this.value)">
+          </div>
+          <div class="identity-meta">
+            <div>
+              <label class="stats-field-label">Gender</label>
+              <select class="stats-select" id="gender-select" onchange="setGenderFromSelect(this.value)">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="stats-field-label">Species</label>
+              <div class="cog-text-field" id="species-field">
+                <span class="cog-field-val" id="species-val">— Not set —</span>
+                <button class="cog-btn" onclick="openTextCog('species','Species')" title="Edit Species">⚙</button>
+              </div>
+            </div>
+            <div>
+              <label class="stats-field-label">Background</label>
+              <div class="cog-text-field" id="background-field">
+                <span class="cog-field-val" id="background-val">— Not set —</span>
+                <button class="cog-btn" onclick="openTextCog('background','Background')" title="Edit Background">⚙</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Three-column grid -->
+        <div class="sheet-stats-grid">
+
+          <!-- COL 1: Vitals + Defence + Combat -->
+          <div class="sheet-col">
+
+            <!-- Vitals -->
+            <div class="stat-block">
+              <div class="stat-block-title">Vitals</div>
+              <div class="vitals-row">
+                <!-- HP -->
+                <div class="vital-circle-wrap">
+                  <div class="vital-circle hp-circle">
+                    <svg class="vital-ring" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                      <circle class="vital-ring-bg" cx="40" cy="40" r="34"/>
+                      <circle class="vital-ring-fill hp-ring" cx="40" cy="40" r="34" id="hp-ring"/>
+                    </svg>
+                    <div class="vital-circle-inner">
+                      <input class="vital-circle-inp" id="hp-cur" type="number" min="0" value="3"
+                        oninput="setVitalDirect('hp', this.value)"
+                        onblur="setVitalDirect('hp', this.value)">
+                      <span class="vital-circle-sep">/</span>
+                      <span class="vital-circle-max" id="hp-total">3</span>
+                    </div>
+                  </div>
+                  <div class="vital-circle-label hp">❤ Health</div>
+                  <div class="vital-circle-maxrow">
+                    Max <input class="vital-max-inp" id="hp-max" type="number" min="1" max="999" value="3" oninput="onMaxChange('hp')">
+                  </div>
+                  <div class="vital-hint" id="hp-hint">3 + CON + Level÷5</div>
+                </div>
+
+                <!-- Defence -->
+                <div class="def-inline-wrap" style="align-self:center;">
+                  <div class="def-inline-title">Defence</div>
+                  <div class="def-grid" id="def-grid-container"></div>
+                </div>
+
+                <div style="width:1px;align-self:stretch;background:var(--parch-shadow);flex-shrink:0;"></div>
+
+                <!-- MP -->
+                <div class="vital-circle-wrap">
+                  <div class="vital-circle mp-circle">
+                    <svg class="vital-ring" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                      <circle class="vital-ring-bg" cx="40" cy="40" r="34"/>
+                      <circle class="vital-ring-fill mp-ring" cx="40" cy="40" r="34" id="mp-ring"/>
+                    </svg>
+                    <div class="vital-circle-inner">
+                      <input class="vital-circle-inp" id="mp-cur" type="number" min="0" value="0"
+                        oninput="setVitalDirect('mp', this.value)"
+                        onblur="setVitalDirect('mp', this.value)">
+                      <span class="vital-circle-sep">/</span>
+                      <span class="vital-circle-max" id="mp-total">0</span>
+                    </div>
+                  </div>
+                  <div class="vital-circle-label mp">✦ Mana</div>
+                  <div class="vital-circle-maxrow">
+                    Max <input class="vital-max-inp" id="mp-max" type="number" min="0" max="999" value="0" oninput="onMaxChange('mp')">
+                  </div>
+                  <div class="vital-hint" id="mp-hint">0 + CON</div>
+                  <div onclick="openManaCostLedger()" class="mana-turn-widget">
+                    <div class="mana-turn-label">Spending / Turn</div>
+                    <div class="mana-turn-val" id="mana-per-turn-display">—</div>
+                    <div class="mana-turn-net" id="mana-per-turn-net"></div>
+                  </div>
+                </div>
+
+                <!-- hidden compat -->
+                <div id="hp-pips" style="display:none;"></div>
+                <div id="hp-bar" style="display:none;"></div>
+                <div id="mp-pips" style="display:none;"></div>
+                <div id="mp-bar" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- Combat Stats -->
+            <div class="stat-block">
+              <div class="stat-block-title">Combat</div>
+              <div class="combat-grid" id="combat-stats"></div>
+            </div>
+
+            <!-- Mobility + Perception -->
+            <div class="stat-block">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+                <div style="padding:0 14px 6px 0;border-right:1px solid var(--parch-shadow);">
+                  <div class="stat-block-title" style="margin-bottom:6px;">Mobility</div>
+                  <div class="move-grid" id="movement"></div>
+                </div>
+                <div style="padding:0 0 6px 14px;">
+                  <div class="stat-block-title" style="margin-bottom:6px;">Perception</div>
+                  <div id="perception"></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /col 1 -->
+
+          <!-- COL 2: Proficiencies + Skills + Languages -->
+          <div class="sheet-col">
+
+            <!-- Armour + Weapon Skills -->
+            <div class="stat-block">
+              <div class="stat-block-title">Proficiencies</div>
+              <div style="margin-bottom:14px;">
+                <div class="prof-section-label">Armour</div>
+                <div id="armour-prof"></div>
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                  <div class="prof-section-label">Weapon Skills</div>
+                  <button class="eq-nav-btn" onclick="openAddWeaponSkill()">+ Add</button>
+                </div>
+                <div id="weapon-skills-list"></div>
+              </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="stat-block">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Skills</span>
+                <button class="eq-nav-btn" onclick="openAddSkill()">+ Add</button>
+              </div>
+              <div class="skills-badge-list" id="skills-badge-list"></div>
+            </div>
+
+            <!-- Languages -->
+            <div class="stat-block">
+              <div class="stat-block-title">Languages</div>
+              <div class="lang-pool" id="lang-tags"></div>
+              <div class="lang-sel-wrap">
+                <select class="lang-sel" id="lang-select">
+                  <option value="">Add language…</option>
+                  <option>Common</option><option>Elvish</option><option>Dwarvish</option>
+                  <option>Orcish</option><option>Halfling</option><option>Gnomish</option>
+                  <option>Draconic</option><option>Infernal</option><option>Celestial</option>
+                  <option>Abyssal</option><option>Giant</option><option>Goblin</option>
+                  <option>Thieves Cant</option><option>Sign Language</option>
+                  <option>Ancient Elvish</option><option>Old Imperial</option>
+                  <option>Custom…</option>
+                </select>
+                <button class="btn-sm" onclick="addLanguage()">Add</button>
+              </div>
+              <input type="text" id="lang-custom" class="lang-custom-inp" placeholder="Type language name…">
+            </div>
+
+            <!-- Words of Power -->
+            <div class="stat-block">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Words of Power</span>
+                <button class="btn-sm" onclick="openWopPicker()" style="border-color:var(--gold-dark);color:var(--gold-dark);">+ Learn</button>
+              </div>
+              <div id="words-of-power-list" style="display:flex;flex-wrap:wrap;gap:5px;min-height:20px;"></div>
+            </div>
+
+          </div><!-- /col 2 -->
+
+          <!-- COL 3: Equipped + Gold -->
+          <div class="sheet-col">
+
+            <!-- Equipped Items -->
+            <div class="stat-block">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Equipped</span>
+                <button class="eq-nav-btn" onclick="openEquipFromInventory()" title="Equip from inventory">+ Equip</button>
+              </div>
+              <div class="equipped-inline-grid" id="equipped-inline-list"></div>
+            </div>
+
+            <!-- Gold / Starting Wealth -->
+            <div class="stat-block">
+              <div class="stat-block-title">Wealth</div>
+              <div class="wealth-grid">
+                <div class="currency-item">
+                  <span class="c-label" style="color:#f59e0b;">Gold</span>
+                  <input class="c-input" id="currency-gold" type="number" min="0" value="0">
+                </div>
+                <div class="currency-item">
+                  <span class="c-label" style="color:#94a3b8;">Silver</span>
+                  <input class="c-input" id="currency-silver" type="number" min="0" value="0">
+                </div>
+                <div class="currency-item">
+                  <span class="c-label" style="color:#b87333;">Copper</span>
+                  <input class="c-input" id="currency-copper" type="number" min="0" value="0">
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /col 3 -->
+
+        </div><!-- /sheet-stats-grid -->
+
+      </div><!-- /page-stats -->
+
+      <!-- ── FEATURES PAGE ──────────────────────────────────────── -->
+      <div class="page-section" id="page-features">
+
+        <div class="features-grid">
+
+          <!-- LEFT: Skills (full list) + Traits -->
+          <div>
+            <div class="stat-block" style="margin-bottom:14px;">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Skills</span>
+                <button class="eq-nav-btn" onclick="openAddSkill()">+ Add Skill</button>
+              </div>
+              <div class="skills-table-header">
+                <span>Skill</span><span>Description</span><span>Level</span><span></span>
+              </div>
+              <div id="skills-full-list"></div>
+            </div>
+
+            <div class="stat-block" style="margin-bottom:14px;">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Traits</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="eq-nav-btn" onclick="openTraitPicker()">+ Browse</button>
+                  <button class="eq-nav-btn" onclick="addTrait()">+ Custom</button>
+                </div>
+              </div>
+              <div style="font-size:10px;color:var(--ink-3);margin-bottom:8px;">Personality, virtues, flaws, and physical traits.</div>
+              <div id="traits-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Abilities + Features -->
+          <div>
+            <div class="stat-block" style="margin-bottom:14px;">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Abilities</span>
+                <button class="eq-nav-btn" onclick="addAbility()">+ Add</button>
+              </div>
+              <div style="font-size:10px;color:var(--ink-3);margin-bottom:8px;">Active abilities with limited uses or resource costs.</div>
+              <div id="abilities-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+
+            <div class="stat-block" style="margin-bottom:14px;">
+              <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Features</span>
+                <button class="eq-nav-btn" onclick="addFeature()">+ Add</button>
+              </div>
+              <div style="font-size:10px;color:var(--ink-3);margin-bottom:8px;">Background abilities, racial traits, and passive qualities.</div>
+              <div class="feat-list" id="feat-list"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /page-features -->
+
+      <!-- ── MAGIC PAGE ──────────────────────────────────────────── -->
+      <div class="page-section" id="page-spells">
+
+        <!-- Mana stats row -->
+        <div class="stat-block" style="margin-bottom:14px;">
+          <div class="stat-block-title">Magic Overview</div>
+          <div class="magic-stats-row">
+            <div class="magic-stat-cell">
+              <div class="magic-stat-label">Current Mana</div>
+              <div class="magic-stat-val" id="spell-page-mp" style="color:var(--lapis,#4060a0);">0</div>
+            </div>
+            <div class="magic-stat-cell" onclick="openManaCostLedger()" style="cursor:pointer;">
+              <div class="magic-stat-label">Spending / Turn</div>
+              <div class="magic-stat-val" id="spell-page-spend">—</div>
+              <div style="font-size:9px;color:var(--ink-3);" id="spell-page-net"></div>
+            </div>
+            <div class="magic-stat-cell">
+              <div class="magic-stat-label">Max Spell Tier</div>
+              <div class="magic-stat-val" id="spell-page-tier">—</div>
+              <div style="font-size:9px;color:var(--ink-3);" id="spell-page-tier-hint">Spell Power 0</div>
+            </div>
+            <div class="magic-stat-cell">
+              <div class="magic-stat-label">Save DC / Bonus</div>
+              <div class="magic-stat-val" id="spell-page-dc" style="color:var(--gold);">10</div>
+              <div style="font-size:9px;color:var(--ink-3);" id="spell-page-bonus">+0 spell damage</div>
+            </div>
+          </div>
+          <div class="magic-rule-note">
+            Spells cost <strong>mana</strong> to cast. Ongoing spells drain mana each turn.
+            If you run out of mana, <strong style="color:var(--rubric);">HP is consumed instead</strong> (1 HP per mana point).
+          </div>
+        </div>
+
+        <!-- Words of Power (full list) -->
+        <div class="stat-block" style="margin-bottom:14px;">
+          <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Words of Power</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="openWopPicker()" style="border-color:var(--gold-dark);color:var(--gold-dark);">+ Add Word</button>
+              <button class="btn-sm" onclick="openSpellCalc()" style="border-color:var(--gold);color:var(--gold);">✦ Create Spell</button>
+            </div>
+          </div>
+          <div id="words-of-power-list-magic" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;"></div>
+        </div>
+
+        <!-- Spells -->
+        <div class="stat-block">
+          <div class="stat-block-title" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Spells Known</span>
+            <div style="display:flex;gap:6px;">
+              <button class="add-btn" onclick="openSpellCalc()">+ Create</button>
+              <button class="add-btn" onclick="openSpellPicker()" style="background:transparent;border:1px solid var(--parch-shadow);color:var(--ink-2);">+ Library</button>
+            </div>
+          </div>
+          <div class="spell-filter-bar" style="margin-bottom:10px;"><span class="filter-label">Tier:</span><div id="spell-filters"></div></div>
+          <div class="spell-list" id="spell-list"></div>
+        </div>
+
+      </div><!-- /page-spells -->
+
+      <!-- ── INVENTORY PAGE ──────────────────────────────────────── -->
+      <div class="page-section" id="page-inventory">
+
+        <!-- Toolbar -->
+        <div class="inv-toolbar">
+          <button class="add-btn" onclick="openItemPicker('weapons')">+ Weapon</button>
+          <button class="add-btn" onclick="openItemPicker('armour')">+ Armour</button>
+          <button class="add-btn" onclick="openItemPicker('other')">+ Item</button>
+          <button class="add-btn" onclick="addContainerItemModal()" style="background:transparent;border:1px solid var(--parch-shadow);color:var(--ink-2);">+ Container</button>
+          <div class="inv-gold-row">
+            <div class="currency-item"><span class="c-label" style="color:#f59e0b;">Gold</span><input class="c-input" id="currency-gold-inv" type="number" min="0" value="0"></div>
+            <div class="currency-item"><span class="c-label" style="color:#94a3b8;">Silver</span><input class="c-input" id="currency-silver-inv" type="number" min="0" value="0"></div>
+            <div class="currency-item"><span class="c-label" style="color:#b87333;">Copper</span><input class="c-input" id="currency-copper-inv" type="number" min="0" value="0"></div>
+          </div>
+          <div class="inv-enc" id="enc-display">Encumbrance: 0 kg</div>
+          <div class="inv-enc" id="enc-display2"></div>
+        </div>
+
+        <!-- Weapons -->
+        <div class="inv-section sec-weapons" id="inv-section-weapons">
+          <div class="inv-section-hdr">
+            <span class="inv-section-icon">⚔</span>
+            <span class="inv-section-name">Weapons</span>
+            <span class="inv-section-count" id="inv-count-weapons"></span>
+            <button class="inv-add-btn" onclick="openItemPicker('weapons')">+ Add</button>
+          </div>
+          <div class="inv-section-body" id="inv-section-body-weapons">
+            <table class="inv-table" id="weapons-table">
+              <thead><tr>
+                <th class="inv-th-name">Name</th>
+                <th class="inv-th-stat">Damage</th>
+                <th class="inv-th-stat">Speed</th>
+                <th class="inv-th-stat">Range</th>
+                <th class="inv-th-wide">Notes</th>
+                <th class="inv-th-num">Wt</th>
+                <th class="inv-th-num">Val</th>
+                <th class="inv-th-act"></th>
+              </tr></thead>
+              <tbody id="inv-weapons"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Armour -->
+        <div class="inv-section sec-armour" id="inv-section-armour">
+          <div class="inv-section-hdr">
+            <span class="inv-section-icon">🛡</span>
+            <span class="inv-section-name">Armour</span>
+            <span class="inv-section-count" id="inv-count-armour"></span>
+            <button class="inv-add-btn" onclick="openItemPicker('armour')">+ Add</button>
+          </div>
+          <div class="inv-section-body" id="inv-section-body-armour">
+            <table class="inv-table" id="armour-table">
+              <thead><tr>
+                <th class="inv-th-name">Name</th>
+                <th class="inv-th-stat">Minor</th>
+                <th class="inv-th-stat">Moderate</th>
+                <th class="inv-th-stat">Major</th>
+                <th class="inv-th-wide">Notes</th>
+                <th class="inv-th-num">Wt</th>
+                <th class="inv-th-num">Val</th>
+                <th class="inv-th-act"></th>
+              </tr></thead>
+              <tbody id="inv-armour"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Other Items -->
+        <div class="inv-section sec-other" id="inv-section-other">
+          <div class="inv-section-hdr">
+            <span class="inv-section-icon">🎒</span>
+            <span class="inv-section-name">Items</span>
+            <span class="inv-section-count" id="inv-count-other"></span>
+            <button class="inv-add-btn" onclick="openItemPicker('other')">+ Add</button>
+          </div>
+          <div class="inv-section-body" id="inv-section-body-other">
+            <table class="inv-table" id="inv-other-table">
+              <thead><tr>
+                <th class="inv-th-name">Name</th>
+                <th class="inv-th-wide">Description</th>
+                <th class="inv-th-num">Qty</th>
+                <th class="inv-th-num">Wt</th>
+                <th class="inv-th-num">Val</th>
+                <th class="inv-th-act"></th>
+              </tr></thead>
+              <tbody id="inv-other"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Containers -->
+        <div class="inv-section sec-container" id="inv-section-containers" style="display:none;">
+          <div class="inv-section-hdr">
+            <span class="inv-section-icon">📦</span>
+            <span class="inv-section-name">Containers</span>
+            <span class="inv-section-count" id="inv-count-containers"></span>
+          </div>
+          <div class="inv-section-body" id="inv-section-body-containers">
+            <div id="container-items-list"></div>
+          </div>
+        </div>
+
+      </div><!-- /page-inventory -->
+
+      <!-- ── NOTES PAGE ──────────────────────────────────────────── -->
+      <div class="page-section" id="page-notes">
+        <div class="notes-card">
+          <textarea class="notes-inp" id="character-notes-inp"
+            placeholder="Character notes, backstory, allies, quest hooks, party members, important locations…"
+            rows="20"
+            oninput="if(window._activeChar)window._activeChar.characterNotes=this.value;"></textarea>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /body -->
+</div><!-- /app --><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="item-picker-modal" onclick="closeItemPicker(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title"><span>Add Item</span><button class="modal-close" onclick="closeItemPicker()">✕</button></div>
+    <input class="modal-search" id="modal-search" type="text" placeholder="Search items…" oninput="renderModalItems()">
+    <div class="modal-cats" id="modal-cats"></div>
+    <div class="modal-items" id="modal-items"></div>
+    <div class="modal-footer">
+      <button class="add-btn sec" onclick="openCustomItemFormFromPicker()">+ Custom Item</button>
+      <button class="add-btn sec" onclick="closeItemPicker()">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="custom-item-modal" onclick="closeCustomForm(event)">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:500px;">
+    <div class="modal-title"><span>Custom Item</span><button class="modal-close" onclick="closeCustomForm()">✕</button></div>
+    <div class="modal-form">
+      <div class="modal-form-row full"><div class="modal-field"><label class="modal-label">Name</label><input class="modal-input" id="ci-name" type="text" placeholder="Item name…"></div></div>
+      <div class="modal-form-row">
+        <div class="modal-field"><label class="modal-label">Type</label>
+          <select class="modal-select" id="ci-type" onchange="(()=>{const s=this.value;const show=s==='Armour'||s==='Magic';document.getElementById('ci-av-row').style.display=show?'grid':'none';const r2=document.getElementById('ci-av-row2');if(r2)r2.style.display=show?'grid':'none';})()">
+            <option>General</option><option>Weapon</option><option>Armour</option><option>Potion</option><option>Gear</option><option>Magic</option>
+          </select>
+        </div>
+        <div class="modal-field"><label class="modal-label">Qty</label><input class="modal-input" id="ci-qty" type="number" min="1" value="1"></div>
+      </div>
+      <div class="modal-form-row">
+        <div class="modal-field"><label class="modal-label">Weight (kg)</label><input class="modal-input" id="ci-wt" type="number" min="0" step="0.1" placeholder="0"></div>
+        <div class="modal-field"><label class="modal-label">Value</label><input class="modal-input" id="ci-val" type="text" placeholder="10 gp"></div>
+      </div>
+      <div class="modal-form-row" id="ci-av-row" style="display:none;">
+        <div class="modal-field"><label class="modal-label" style="color:var(--green);">Minor AV +</label><input class="modal-input" id="ci-av-minor" type="number" min="0" value="0"></div>
+        <div class="modal-field"><label class="modal-label" style="color:var(--amber);">Moderate AV +</label><input class="modal-input" id="ci-av-moderate" type="number" min="0" value="0"></div>
+      </div>
+      <div class="modal-form-row" id="ci-av-row2" style="display:none;">
+        <div class="modal-field"><label class="modal-label" style="color:var(--red);">Major AV +</label><input class="modal-input" id="ci-av-major" type="number" min="0" value="0"></div>
+        <div></div>
+      </div>
+      <div class="modal-form-row full"><div class="modal-field"><label class="modal-label">Notes</label><textarea class="modal-textarea" id="ci-notes" placeholder="Damage, effects, properties…"></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="add-btn sec" onclick="closeCustomForm()">Cancel</button>
+      <button class="add-btn" onclick="submitCustomItem()">Add to Inventory</button>
+    </div>
+  </div>
+</div>
+
+<!-- COG EDIT MODAL -->
+<div class="cog-overlay" id="cog-overlay" onclick="cogOverlayClick(event)">
+  <div class="cog-modal" onclick="event.stopPropagation()">
+    <div class="cog-modal-title">
+      <div>
+        <div id="cog-title">Edit Value</div>
+        <div class="cog-modal-sub" id="cog-sub">Base value + optional bonuses</div>
+      </div>
+      <button class="cog-close" onclick="closeCog()">✕</button>
+    </div>
+
+    <!-- Base value -->
+    <div class="cog-base-row">
+      <span class="cog-base-label">Base Value</span>
+      <input class="cog-base-inp" id="cog-base-inp" type="number" value="0" oninput="cogUpdateTotal()">
+    </div>
+
+    <!-- Bonuses -->
+    <div>
+      <div class="cog-bonuses-label">
+        <span>Bonuses</span>
+        <button class="cog-bonus-add" onclick="cogAddBonus()">+ Add Bonus</button>
+      </div>
+      <div class="cog-bonus-list" id="cog-bonus-list"></div>
+    </div>
+
+    <!-- Total preview -->
+    <div class="cog-total-row">
+      <span class="cog-total-label">Total</span>
+      <span class="cog-total-val" id="cog-total-preview">0</span>
+    </div>
+
+    <button class="cog-apply" onclick="cogApply()">Apply Changes</button>
+  </div>
+</div>
+
+
+<!-- Hidden equipment slots — required for popup system -->
+<div style="display:none;" aria-hidden="true">
+  <div id="doll-body">
+    <div id="slot-weapon1"><div class="slot-popup" id="popup-weapon1"></div><div id="slotval-weapon1"></div></div>
+    <div id="slot-weapon2"><div class="slot-popup" id="popup-weapon2"></div><div id="slotval-weapon2"></div></div>
+    <div id="slot-armour1"><div class="slot-popup" id="popup-armour1"></div><div id="slotval-armour1"></div></div>
+    <div id="slot-cloth1"><div class="slot-popup" id="popup-cloth1"></div><div id="slotval-cloth1"></div></div>
+    <div id="slot-cloth2"><div class="slot-popup" id="popup-cloth2"></div><div id="slotval-cloth2"></div></div>
+    <div id="slot-cloth3"><div class="slot-popup" id="popup-cloth3"></div><div id="slotval-cloth3"></div></div>
+    <div id="slot-cloth4"><div class="slot-popup" id="popup-cloth4"></div><div id="slotval-cloth4"></div></div>
+    <div id="slot-jewel1"><div class="slot-popup" id="popup-jewel1"></div><div id="slotval-jewel1"></div></div>
+    <div id="slot-jewel2"><div class="slot-popup" id="popup-jewel2"></div><div id="slotval-jewel2"></div></div>
+    <div id="slot-jewel3"><div class="slot-popup" id="popup-jewel3"></div><div id="slotval-jewel3"></div></div>
+    <div id="slot-jewel4"><div class="slot-popup" id="popup-jewel4"></div><div id="slotval-jewel4"></div></div>
+    <div id="slot-jewel5"><div class="slot-popup" id="popup-jewel5"></div><div id="slotval-jewel5"></div></div>
+    <div id="slot-potion1"><div class="slot-popup" id="popup-potion1"></div><div id="slotval-potion1"></div></div>
+    <div id="slot-potion2"><div class="slot-popup" id="popup-potion2"></div><div id="slotval-potion2"></div></div>
+    <div id="slot-potion3"><div class="slot-popup" id="popup-potion3"></div><div id="slotval-potion3"></div></div>
+    <img id="doll-female" style="display:none;">
+    <img id="doll-male" style="display:none;">
+    <img id="doll-custom-img" class="doll-custom-img">
+    <div id="doll-upload-zone"></div>
+  </div>
+  <input type="file" id="doll-img-upload" accept="image/*" onchange="loadDollImage(event)">
+  <button id="doll-mode-svg"></button>
+  <button id="doll-mode-custom"></button>
+  <span id="doll-custom-btns"></span>
+  <div id="doll-hint-text"></div>
+</div>
+
+
+<!-- ADD WEAPON MODAL -->
+<div class="modal-overlay" id="add-weapon-modal" onclick="if(event.target===this)closeAddWeaponModal()">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:600px;max-height:90vh;">
+    <div class="modal-title">
+      <span id="weapon-modal-title">Add Weapon</span>
+      <button class="modal-close" onclick="closeAddWeaponModal()">✕</button>
+    </div>
+
+    <!-- Tab bar -->
+    <div style="display:flex;gap:2px;border-bottom:2px solid var(--accent);margin-bottom:14px;">
+      <button class="wm-tab active" id="wm-tab-browse" onclick="wmSwitchTab('browse')">Browse Weapons</button>
+      <button class="wm-tab" id="wm-tab-custom" onclick="wmSwitchTab('custom')">Custom Weapon</button>
+    </div>
+
+    <!-- BROWSE TAB -->
+    <div id="wm-panel-browse" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:55vh;">
+      <input class="modal-search" id="wm-search" type="text" placeholder="Search weapons…" oninput="renderWeaponBrowse()">
+      <div id="wm-browse-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <!-- CUSTOM TAB -->
+    <div id="wm-panel-custom" style="display:none;flex-direction:column;gap:10px;overflow-y:auto;max-height:55vh;">
+      <div class="modal-form">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+          <div class="modal-field">
+            <label class="modal-label">Name</label>
+            <input class="modal-input" id="wm-name" type="text" placeholder="Longsword, Dagger…">
+          </div>
+          <div style="display:grid;grid-template-columns:60px 60px 80px;gap:8px;">
+            <div class="modal-field">
+              <label class="modal-label">Qty</label>
+              <input class="modal-input" id="wm-qty" type="number" min="1" value="1">
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Wt (kg)</label>
+              <input class="modal-input" id="wm-wt" type="number" min="0" step="0.1" placeholder="0">
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Value</label>
+              <input class="modal-input" id="wm-val" type="text" placeholder="15 gp">
+            </div>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Description</label>
+          <textarea class="modal-textarea" id="wm-desc" rows="2" placeholder="Damage, range, properties…"></textarea>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Traits <span style="font-weight:400;color:var(--text3);text-transform:none;letter-spacing:0;font-size:10px;">— click to add</span></label>
+          <div class="preset-trait-grid" id="preset-traits"></div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Custom Trait</label>
+          <div style="display:flex;gap:8px;">
+            <input class="modal-input" id="wm-trait-name" type="text" placeholder="Trait name…" style="flex:1;">
+            <input class="modal-input" id="wm-trait-desc" type="text" placeholder="Description (shows on hover)…" style="flex:2;">
+            <button class="add-btn sec" onclick="wmAddCustomTrait()" style="white-space:nowrap;flex-shrink:0;">+ Add</button>
+          </div>
+        </div>
+        <div id="wm-trait-preview" style="display:flex;flex-wrap:wrap;gap:5px;min-height:24px;"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:10px;">
+      <button class="add-btn sec" onclick="closeAddWeaponModal()">Cancel</button>
+      <button class="add-btn" id="wm-submit-btn" onclick="submitWeaponRow()">Add Weapon</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ADD ARMOUR MODAL -->
+<div class="modal-overlay" id="add-armour-modal" onclick="if(event.target===this)closeAddArmourModal()">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:580px;max-height:90vh;">
+    <div class="modal-title">
+      <span id="armour-modal-title">Add Armour / Shield</span>
+      <button class="modal-close" onclick="closeAddArmourModal()">✕</button>
+    </div>
+
+    <!-- Tab bar -->
+    <div style="display:flex;gap:2px;border-bottom:2px solid var(--accent);margin-bottom:14px;">
+      <button class="wm-tab active" id="am-tab-browse" onclick="amSwitchTab('browse')">Browse Armour</button>
+      <button class="wm-tab" id="am-tab-custom" onclick="amSwitchTab('custom')">Custom</button>
+    </div>
+
+    <!-- BROWSE TAB -->
+    <div id="am-panel-browse" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:55vh;">
+      <input class="modal-search" id="am-search" type="text" placeholder="Search armour…" oninput="renderArmourBrowse()">
+      <div id="am-browse-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <!-- CUSTOM TAB -->
+    <div id="am-panel-custom" style="display:none;flex-direction:column;gap:10px;overflow-y:auto;max-height:55vh;">
+      <div class="modal-form">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+          <div class="modal-field">
+            <label class="modal-label">Name</label>
+            <input class="modal-input" id="am-name" type="text" placeholder="Leather Armour, Chain Mail…">
+          </div>
+          <div style="display:grid;grid-template-columns:50px 60px 80px;gap:8px;">
+            <div class="modal-field">
+              <label class="modal-label">Qty</label>
+              <input class="modal-input" id="am-qty" type="number" min="1" value="1">
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Wt (kg)</label>
+              <input class="modal-input" id="am-wt" type="number" min="0" step="0.1" placeholder="0">
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Value</label>
+              <input class="modal-input" id="am-val" type="text" placeholder="50 gp">
+            </div>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Description</label>
+          <textarea class="modal-textarea" id="am-desc" rows="2" placeholder="Armour type, material, notes…"></textarea>
+        </div>
+        <div>
+          <label class="modal-label" style="display:block;margin-bottom:6px;">Defence Thresholds (AV bonus)</label>
+          <div style="display:flex;gap:14px;">
+            <div class="modal-field" style="flex:1;">
+              <label class="modal-label" style="color:var(--green);">Minor AV +</label>
+              <input class="modal-input armour-def-inp minor" id="am-def-minor" type="number" min="0" value="0">
+            </div>
+            <div class="modal-field" style="flex:1;">
+              <label class="modal-label" style="color:var(--amber);">Moderate AV +</label>
+              <input class="modal-input armour-def-inp moderate" id="am-def-moderate" type="number" min="0" value="0">
+            </div>
+            <div class="modal-field" style="flex:1;">
+              <label class="modal-label" style="color:var(--red);">Major AV +</label>
+              <input class="modal-input armour-def-inp major" id="am-def-major" type="number" min="0" value="0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Stealth</label>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="stealth-toggle" id="am-stealth-toggle" onclick="amToggleStealth()" title="Click to toggle stealth disadvantage">✓</div>
+            <span id="am-stealth-label" style="font-size:12px;color:var(--text3);">No stealth penalty</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:10px;">
+      <button class="add-btn sec" onclick="closeAddArmourModal()">Cancel</button>
+      <button class="add-btn" id="am-submit-btn" onclick="submitArmourRow()">Add Armour</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- UNIFIED ADD ITEM MODAL -->
+<div class="modal-overlay" id="unified-add-modal" onclick="if(event.target===this)closeUnifiedAddModal()">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:660px;max-height:92vh;">
+    <div class="modal-title">
+      <span>Add Item</span>
+      <button class="modal-close" onclick="closeUnifiedAddModal()">✕</button>
+    </div>
+
+    <!-- Type selector pills — 8 types -->
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;">
+      <span class="unified-type-btn active" data-type="weapon"    onclick="unifiedSelectType('weapon')">⚔ Weapon</span>
+      <span class="unified-type-btn"        data-type="armour"    onclick="unifiedSelectType('armour')">🛡 Armour</span>
+      <span class="unified-type-btn"        data-type="shield"    onclick="unifiedSelectType('shield')">🪬 Shield</span>
+      <span class="unified-type-btn"        data-type="jewellery" onclick="unifiedSelectType('jewellery')">💍 Jewellery</span>
+      <span class="unified-type-btn"        data-type="clothing"  onclick="unifiedSelectType('clothing')">👕 Clothing</span>
+      <span class="unified-type-btn"        data-type="container" onclick="unifiedSelectType('container')">🎒 Container</span>
+      <span class="unified-type-btn"        data-type="trinket"   onclick="unifiedSelectType('trinket')">✨ Trinket</span>
+      <span class="unified-type-btn"        data-type="other"     onclick="unifiedSelectType('other')">📦 Other</span>
+    </div>
+
+    <!-- Browse / Custom tabs -->
+    <div style="display:flex;gap:2px;border-bottom:2px solid var(--accent);margin-bottom:14px;">
+      <button class="wm-tab active" id="ui-tab-browse" onclick="uiSwitchTab('browse')">Browse</button>
+      <button class="wm-tab" id="ui-tab-custom" onclick="uiSwitchTab('custom')">Custom</button>
+    </div>
+
+    <!-- BROWSE PANEL -->
+    <div id="ui-panel-browse" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:50vh;">
+      <input class="modal-search" id="ui-search" type="text" placeholder="Search…" oninput="renderUnifiedBrowse()">
+      <div id="ui-browse-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <!-- CUSTOM PANEL -->
+    <div id="ui-panel-custom" style="display:none;overflow-y:auto;max-height:50vh;">
+      <div id="ui-custom-content"></div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:12px;">
+      <button class="add-btn sec" onclick="closeUnifiedAddModal()">Cancel</button>
+      <button class="add-btn" id="ui-submit-btn" onclick="submitUnifiedCustom()">Add Item</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- EQUIP FROM INVENTORY PICKER -->
+<div class="eq-picker-overlay" id="eq-picker-overlay" onclick="if(event.target===this)closeEquipPicker()">
+  <div class="eq-picker-box" onclick="event.stopPropagation()">
+    <div class="eq-picker-title">
+      <span>Equip Item</span>
+      <button class="modal-close" onclick="closeEquipPicker()">✕</button>
+    </div>
+    <!-- Category tabs -->
+    <div class="eq-picker-tabs" id="eq-picker-tabs"></div>
+    <!-- Item list -->
+    <div class="eq-picker-list" id="eq-picker-list"></div>
+  </div>
+</div>
+
+
+<!-- SPELL PICKER / COST CALCULATOR MODAL -->
+<div class="eq-picker-overlay" id="spell-picker-overlay" onclick="if(event.target===this)closeSpellPicker()">
+  <div class="eq-picker-box" style="width:750px;max-height:92vh;" onclick="event.stopPropagation()">
+    <div class="eq-picker-title">
+      <span>Add Spell</span>
+      <button class="modal-close" onclick="closeSpellPicker()">✕</button>
+    </div>
+
+    <!-- Tabs: Browse vs Custom -->
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button class="eq-picker-tab active" id="sp-tab-browse" onclick="spSwitchTab('browse')">Browse Spells</button>
+      <button class="eq-picker-tab" id="sp-tab-custom" onclick="spSwitchTab('custom')">Custom + Cost Calculator</button>
+    </div>
+
+    <!-- BROWSE TAB -->
+    <div id="sp-panel-browse">
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <input class="screen-input" id="sp-search" type="text" placeholder="Search spells…"
+          style="flex:2;min-width:140px;font-size:12px;padding:6px 10px;" oninput="renderSpellBrowse()">
+        <select class="screen-input" id="sp-tier-filter" style="flex:1;min-width:100px;font-size:12px;padding:6px 10px;" onchange="renderSpellBrowse()">
+          <option value="">All Tiers</option>
+          <option>Tier 1</option><option>Tier 2</option>
+          <option>Tier 3</option><option>Tier 4</option><option>Tier 5</option>
+        </select>
+        <select class="screen-input" id="sp-school-filter" style="flex:1;min-width:100px;font-size:12px;padding:6px 10px;" onchange="renderSpellBrowse()">
+          <option value="">All Schools</option>
+          <option>Abjuration</option><option>Conjuration</option><option>Divination</option>
+          <option>Enchantment</option><option>Evocation</option><option>Illusion</option>
+          <option>Necromancy</option><option>Transmutation</option>
+        </select>
+      </div>
+      <div class="eq-picker-list" id="sp-browse-list" style="max-height:58vh;"></div>
+    </div>
+
+    <!-- CUSTOM TAB -->
+    <div id="sp-panel-custom" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div>
+          <label class="screen-label">Spell Name</label>
+          <input class="screen-input" id="sp-custom-name" type="text" placeholder="Fireball…" style="font-size:13px;padding:7px 10px;">
+        </div>
+        <div>
+          <label class="screen-label">School</label>
+          <select class="screen-input" id="sp-custom-school" style="font-size:13px;padding:7px 10px;">
+            <option>Evocation</option><option>Abjuration</option><option>Conjuration</option>
+            <option>Divination</option><option>Enchantment</option><option>Illusion</option>
+            <option>Necromancy</option><option>Transmutation</option>
+          </select>
+        </div>
+        <div>
+          <label class="screen-label">Tier</label>
+          <select class="screen-input" id="sp-custom-tier" style="font-size:13px;padding:7px 10px;" onchange="spCalcCost()">
+            <option>Tier 1</option><option>Tier 2</option>
+            <option>Tier 3</option><option>Tier 4</option><option>Tier 5</option>
+          </select>
+        </div>
+        <div>
+          <label class="screen-label">Cast Time</label>
+          <input class="screen-input" id="sp-custom-cast" type="text" placeholder="1 Action, Bonus…" style="font-size:13px;padding:7px 10px;">
+        </div>
+      </div>
+
+      <!-- MANA COST CALCULATOR -->
+      <div style="background:rgba(255,255,255,0.03);border:1px solid #333;border-radius:6px;padding:14px;margin-bottom:12px;">
+        <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:12px;">Mana Cost Calculator</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Area of Effect
+            <input type="checkbox" id="sc-aoe" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Multiple Targets
+            <input type="checkbox" id="sc-multi" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Ongoing Effect
+            <input type="checkbox" id="sc-ongoing" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Deals Damage
+            <input type="checkbox" id="sc-dmg" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Healing
+            <input type="checkbox" id="sc-heal" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Control / Debuff
+            <input type="checkbox" id="sc-control" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Utility / Non-combat
+            <input type="checkbox" id="sc-utility" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);">
+            Save Negates
+            <input type="checkbox" id="sc-save" onchange="spCalcCost()" style="accent-color:var(--blue);">
+          </label>
+        </div>
+        <div style="display:flex;gap:16px;padding:10px;background:rgba(255,255,255,0.04);border:1px solid #333;border-radius:4px;">
+          <div style="text-align:center;flex:1;">
+            <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Cast Cost</div>
+            <div style="font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--blue);" id="sc-result-cast">0</div>
+            <div style="font-size:9px;color:#555;">mana</div>
+          </div>
+          <div style="width:1px;background:#333;"></div>
+          <div style="text-align:center;flex:1;">
+            <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Per Turn</div>
+            <div style="font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--amber);" id="sc-result-turn">0</div>
+            <div style="font-size:9px;color:#555;">mana / turn</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="screen-label">Description</label>
+        <textarea class="screen-input" id="sp-custom-desc" rows="3" placeholder="Range, duration, effect…" style="width:100%;font-size:12px;padding:7px 10px;resize:vertical;"></textarea>
+      </div>
+      <button class="screen-btn" style="margin-top:12px;width:100%;" onclick="addSpellFromCustom()">Add Spell</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- SPELL CALCULATOR MODAL -->
+<div class="eq-picker-overlay" id="spell-calc-overlay" onclick="if(event.target===this)closeSpellCalc()">
+  <div class="eq-picker-box" style="width:660px;" onclick="event.stopPropagation()">
+
+    <div class="eq-picker-title" style="margin-bottom:14px;">
+      <span style="font-family:'Cinzel',serif;">Spell Cost Calculator</span>
+      <button class="modal-close" onclick="closeSpellCalc()">✕</button>
+    </div>
+
+    <!-- Spell Name + WoP row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Spell Name</div>
+        <input id="scc-name" type="text" placeholder="Name your spell…"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 10px;font-family:'Cinzel',serif;font-size:12px;outline:none;">
+      </div>
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Word of Power</div>
+        <select id="scc-wop-select" onchange="sccUpdate()"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 10px;font-family:'Cinzel',serif;font-size:12px;outline:none;">
+          <option value="">— None —</option>
+        </select>
+        <div style="font-size:9px;color:var(--text3);margin-top:3px;" id="scc-wop-hint"></div>
+      </div>
+    </div>
+
+    <!-- Main grid: Left inputs | Right breakdown -->
+    <div style="display:grid;grid-template-columns:1fr 220px;gap:12px;">
+
+      <!-- LEFT: all inputs -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+
+        <!-- Delivery -->
+        <div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Delivery</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="scc-delivery-btns">
+            <button class="scc-opt active" data-val="targeted" onclick="sccSetOpt('delivery','targeted',this)">Targeted</button>
+            <button class="scc-opt"        data-val="area"     onclick="sccSetOpt('delivery','area',this)">Area</button>
+            <button class="scc-opt"        data-val="self"     onclick="sccSetOpt('delivery','self',this)">Self</button>
+          </div>
+          <div style="font-size:9px;color:var(--text3);margin-top:4px;" id="scc-delivery-hint">Single target, range-based. 1 mana per 3 m.</div>
+        </div>
+
+        <!-- AoE Shape — revealed when Area is selected -->
+        <div id="scc-aoe-section" style="display:none;border:1px solid var(--border);border-radius:6px;padding:10px;background:rgba(255,255,255,0.02);">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Shape</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" id="scc-shape-btns">
+            <button class="scc-opt" data-val="cone"      onclick="sccSetShape('cone',this)">🔺 Cone</button>
+            <button class="scc-opt" data-val="sphere"    onclick="sccSetShape('sphere',this)">⭕ Sphere</button>
+            <button class="scc-opt" data-val="cube"      onclick="sccSetShape('cube',this)">◼ Cube</button>
+            <button class="scc-opt" data-val="cylinder"  onclick="sccSetShape('cylinder',this)">🔵 Cylinder</button>
+            <button class="scc-opt" data-val="line"      onclick="sccSetShape('line',this)">➖ Line</button>
+            <button class="scc-opt" data-val="emanation" onclick="sccSetShape('emanation',this)">✨ Emanation</button>
+          </div>
+          <div style="font-size:9px;color:var(--text3);margin-bottom:8px;" id="scc-shape-hint">Select a shape above.</div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;" id="scc-shape-size-label">Size (m)</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="range" id="scc-shape-size-range" min="1.5" max="30" step="1.5" value="6" oninput="sccSyncShapeSlider();sccUpdate()" style="flex:1;">
+            <input type="number" id="scc-shape-size" min="1.5" max="300" step="1.5" value="6" oninput="sccSyncShapeSliderInv();sccUpdate()"
+              style="width:48px;text-align:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 5px;outline:none;">
+            <span style="font-size:10px;color:var(--text3);">m</span>
+          </div>
+        </div>
+
+        <!-- Effect Type -->
+        <div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Effect Type</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="scc-effect-btns">
+            <button class="scc-opt active" data-val="damage"  onclick="sccSetOpt('effect','damage',this)">Damage</button>
+            <button class="scc-opt"        data-val="save"    onclick="sccSetOpt('effect','save',this)">Save / Control</button>
+            <button class="scc-opt"        data-val="utility"   onclick="sccSetOpt('effect','utility',this)">Utility</button>
+            <button class="scc-opt"        data-val="buff"      onclick="sccSetOpt('effect','buff',this)">Buff</button>
+            <button class="scc-opt"        data-val="illusion"  onclick="sccSetOpt('effect','illusion',this)">Illusion</button>
+          </div>
+        </div>
+
+        <!-- Buff Options (visible only when Buff selected) -->
+        <div id="scc-buff-section" style="display:none;border:1px solid var(--border);border-radius:6px;padding:10px;background:rgba(255,255,255,0.02);">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Buff Costs</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Attribute bonus (STR/AGI/CON/INT/WIL)</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-attr" min="0" max="5" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">pts · 10 mana each</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Perception stat bonus (sight/hearing etc)</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-perc" min="0" max="5" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">pts · 3 mana each</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Action bonus</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-action" min="0" max="3" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">· 10 mana each</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Defence threshold bonus</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-defence" min="0" max="10" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">pts · 3 mana each</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Movement bonus (m) or new movement type</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-move" min="0" max="30" step="1.5" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">m added · ceil(m) mana</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">New movement type (fly/swim/climb speed)</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-newmove" min="0" max="30" step="1.5" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">m speed · = walk mana</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--text3);margin-bottom:3px;">Dice roll bonus (d4 add to rolls)</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="scc-buff-dice" min="0" max="5" value="0" oninput="sccUpdate()"
+                  style="width:45px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:3px 6px;text-align:center;outline:none;font-family:Cinzel,serif;font-size:13px;font-weight:700;">
+                <span style="font-size:9px;color:var(--text3);">dice · 3 mana each</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Area Range (for area spells placed at a distance) -->
+        <div id="scc-area-range-row" style="display:none;">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">AoE Placement Range (m) <span style="font-weight:400;font-size:9px;color:var(--text3);">— distance from caster to where AoE is placed</span></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="range" id="scc-area-range-range" min="0" max="60" step="1.5" value="0" oninput="sccSyncAreaRangeSlider();sccUpdate()" style="flex:1;">
+            <input type="number" id="scc-area-range-inp" min="0" max="300" step="1.5" value="0" oninput="sccSyncAreaRangeSliderInv();sccUpdate()"
+              style="width:48px;text-align:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 5px;outline:none;">
+            <span style="font-size:10px;color:var(--text3);">m</span>
+          </div>
+        </div>
+
+        <!-- Power + Range side by side -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">
+              Power <span style="font-weight:400;" id="scc-power-max-hint"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="range" id="scc-power-range" min="0" max="20" value="0" oninput="sccUpdate()" style="flex:1;">
+              <input type="number" id="scc-power" min="0" max="99" value="0" oninput="sccSyncSlider();sccUpdate()"
+                style="width:48px;text-align:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 5px;outline:none;">
+            </div>
+            <div style="font-size:9px;color:var(--text3);margin-top:2px;" id="scc-power-hint"></div>
+          </div>
+          <div id="scc-range-row">
+            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Range (m)</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="range" id="scc-range-range" min="0" max="60" step="1.5" value="0" oninput="sccUpdate()" style="flex:1;">
+              <input type="number" id="scc-range" min="0" max="300" step="1.5" value="0" oninput="sccSyncSlider2();sccUpdate()"
+                style="width:48px;text-align:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 5px;outline:none;">
+            </div>
+            <div style="font-size:9px;color:var(--text3);margin-top:2px;" id="scc-range-hint"></div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- RIGHT: live cost breakdown -->
+      <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);">Cost Breakdown</div>
+        <div id="scc-breakdown" style="display:flex;flex-direction:column;gap:4px;font-size:11px;flex:1;min-height:80px;"></div>
+        <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-family:'Cinzel',serif;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Total</span>
+            <div>
+              <span style="font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--blue);" id="scc-total-mana">0</span>
+              <span style="font-size:10px;color:var(--text3);margin-left:3px;">mana</span>
+            </div>
+          </div>
+          <div id="scc-rule-warn" style="display:none;margin-top:5px;padding:5px 7px;background:rgba(232,88,88,0.1);border:1px solid rgba(232,88,88,0.3);border-radius:4px;font-size:10px;color:var(--red);"></div>
+          <div id="scc-hp-warning" style="display:none;margin-top:5px;padding:5px 7px;border-radius:4px;font-size:10px;"></div>
+          <div id="scc-regen-note" style="margin-top:4px;font-size:9px;color:var(--text3);"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Add as Spell button -->
+    <button onclick="sccAddToSpellList()" style="margin-top:14px;width:100%;padding:10px;background:linear-gradient(135deg,var(--olive),#a8c060);color:#1a1710;font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1px;border:none;border-radius:6px;cursor:pointer;transition:opacity .15s;">
+      ✦ Add as Spell
+    </button>
+
+  </div>
+</div>
+
+<div id="skill-global-tooltip"><div class="skill-tooltip-name" id="sgt-name"></div><div class="skill-tooltip-desc" id="sgt-desc"></div></div>
+
+<!-- MANA COST LEDGER MODAL -->
+<div class="eq-picker-overlay" id="mana-ledger-overlay" onclick="if(event.target===this)closeManaCostLedger()">
+  <div class="eq-picker-box" style="width:500px;" onclick="event.stopPropagation()">
+    <div class="eq-picker-title">
+      <span style="font-family:'Cinzel',serif;">Ongoing Mana Costs</span>
+      <button class="modal-close" onclick="closeManaCostLedger()">✕</button>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">
+      Track mana spent each turn on active spells, auras, and sustained effects.
+    </div>
+
+    <!-- Entries list -->
+    <div id="mana-ledger-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+
+    <!-- Add new entry -->
+    <div style="display:flex;gap:6px;align-items:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;">
+      <input id="mana-ledger-name" class="screen-input" type="text" placeholder="Effect name…" style="flex:2;font-size:12px;padding:5px 8px;"
+        onkeydown="if(event.key==='Enter')addManaLedgerEntry()">
+      <input id="mana-ledger-cost" class="screen-input" type="number" min="1" value="1" placeholder="Mana"
+        style="flex:0 0 60px;font-size:13px;font-family:'Cinzel',serif;font-weight:700;text-align:center;padding:5px 6px;"
+        onkeydown="if(event.key==='Enter')addManaLedgerEntry()">
+      <span style="font-size:10px;color:var(--text3);">/turn</span>
+      <button class="armour-equip-btn unequipped" style="font-size:10px;padding:5px 12px;" onclick="addManaLedgerEntry()">+ Add</button>
+    </div>
+
+    <!-- Summary -->
+    <div style="margin-top:12px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+        <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Total Spending</span>
+        <span style="font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--blue);" id="mana-ledger-total">0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+        <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Mana Regen</span>
+        <span style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--blue);" id="mana-ledger-regen">0</span>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Net per Turn</span>
+        <span style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;" id="mana-ledger-net">0</span>
+      </div>
+      <div style="font-size:10px;margin-top:4px;" id="mana-ledger-note"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TRAIT PICKER OVERLAY ═════════════════════════════════════ -->
+<div class="eq-picker-overlay" id="trait-picker-overlay" onclick="if(event.target===this)closeTraitPicker()">
+  <div class="eq-picker-box" style="width:700px;max-height:92vh;" onclick="event.stopPropagation()">
+    <div class="eq-picker-title">
+      <span>Browse Character Traits</span>
+      <button class="modal-close" onclick="closeTraitPicker()">✕</button>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Defining personal qualities. These are innate or deeply personal — who you are, not what you can do.</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="trait-cat-filters"></div>
+    <div class="eq-picker-list" id="trait-browse-list" style="max-height:62vh;"></div>
+  </div>
+</div>
+
+<!-- SPECIES PICKER POPUP -->
+<div class="pick-overlay" id="species-pick-overlay" onclick="if(event.target===this)closeSpeciesPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Choose Species</div>
+      <button class="pick-modal-close" onclick="closeSpeciesPick()">&times;</button>
+    </div>
+    <input class="pick-modal-search" id="species-pick-search" placeholder="Search species…" oninput="renderSpeciesMD()">
+    <div class="md-layout">
+      <div class="md-list" id="species-md-list"></div>
+      <div class="md-detail" id="species-md-detail"><div class="md-detail-empty">Select a species</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BACKGROUND PICKER POPUP -->
+<div class="pick-overlay" id="bg-pick-overlay" onclick="if(event.target===this)closeBgPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Browse Premade Backgrounds</div>
+      <button class="pick-modal-close" onclick="closeBgPick()">&times;</button>
+    </div>
+    <input class="pick-modal-search" id="bg-pick-search" placeholder="Search backgrounds…" oninput="renderBgMD()">
+    <div class="md-layout">
+      <div class="md-list" id="bg-md-list"></div>
+      <div class="md-detail" id="bg-md-detail"><div class="md-detail-empty">Select a background</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAIT PICKER POPUP -->
+<div class="pick-overlay" id="trait-pick-overlay" onclick="if(event.target===this)closeTraitPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title" id="trait-pick-title">Choose Traits</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="trait-accept-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="acceptTraitSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeTraitPick()">&times;</button>
+      </div>
+    </div>
+    <input class="pick-modal-search" id="trait-pick-search" placeholder="Search traits…" oninput="renderTraitMD()">
+    <div class="md-layout">
+      <div class="md-list" id="trait-md-list"></div>
+      <div class="md-detail" id="trait-md-detail"><div class="md-detail-empty">Select a trait</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE PICKER POPUP -->
+<div class="pick-overlay" id="feat-pick-overlay" onclick="if(event.target===this)closeFeatPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Choose Feature</div>
+      <button class="pick-modal-close" onclick="closeFeatPick()">&times;</button>
+    </div>
+    <input class="pick-modal-search" id="feat-pick-search" placeholder="Search features…" oninput="renderFeatMD()">
+    <div class="md-layout">
+      <div class="md-list" id="feat-md-list"></div>
+      <div class="md-detail" id="feat-md-detail"><div class="md-detail-empty">Select a feature</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Data -->
+<script src="data/species.js"></script>
+<script src="data/traits.js"></script>
+<script src="data/spells.js"></script>
+<script src="data/equipment.js"></script>
+
+<!-- Application Logic -->
+<script src="js/core.js"></script>
+<script src="js/wizard.js"></script>
+<script src="js/spell_system.js"></script>
+<script src="js/popups.js"></script>
+<script src="js/expandable.js"></script>
+
+
+<!-- SKILL PICKER POPUP -->
+<div class="pick-overlay" id="skill-pick-overlay" onclick="if(event.target===this)closeSkillPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Skills</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="skill-accept-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="acceptSkillSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeSkillPick()">&times;</button>
+      </div>
+    </div>
+    <input class="pick-modal-search" id="skill-pick-search" placeholder="Search skills…" oninput="renderSkillMD()">
+    <div class="md-layout">
+      <div class="md-list" id="skill-md-list"></div>
+      <div class="md-detail" id="skill-md-detail"><div class="md-detail-empty">Select a skill</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LANGUAGE PICKER POPUP -->
+<div class="pick-overlay" id="lang-pick-overlay" onclick="if(event.target===this)closeLangPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Languages — 3 CP each</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="lang-accept-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="acceptLangSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeLangPick()">&times;</button>
+      </div>
+    </div>
+    <input class="pick-modal-search" id="lang-pick-search" placeholder="Search languages…" oninput="renderLangMD()">
+    <div class="md-layout">
+      <div class="md-list" id="lang-md-list"></div>
+      <div class="md-detail" id="lang-md-detail"><div class="md-detail-empty">Select a language</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WORDS OF POWER PICKER POPUP -->
+<div class="pick-overlay" id="wop-pick-overlay" onclick="if(event.target===this)closeWopPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Words of Power — 15 CP each</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="wop-accept-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="acceptWopSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeWopPick()">&times;</button>
+      </div>
+    </div>
+    <div class="md-layout">
+      <div class="md-list" id="wop-md-list"></div>
+      <div class="md-detail" id="wop-md-detail"><div class="md-detail-empty">Select a Word of Power</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WEAPON SKILL PICKER POPUP -->
+<div class="pick-overlay" id="wpnskill-pick-overlay" onclick="if(event.target===this)closeWeaponSkillPick()">
+  <div class="pick-modal">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Weapon Skills</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="wpn-accept-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="acceptWpnSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeWeaponSkillPick()">&times;</button>
+      </div>
+    </div>
+    <input class="pick-modal-search" id="wpnskill-pick-search" placeholder="Search weapons…" oninput="renderWeaponSkillMD()">
+    <div class="md-layout">
+      <div class="md-list" id="wpnskill-md-list"></div>
+      <div class="md-detail" id="wpnskill-md-detail"><div class="md-detail-empty">Select a weapon</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SPELL PICKER MD POPUP -->
+<div class="pick-overlay" id="spell-md-overlay" onclick="if(event.target===this)closeSpellMD()">
+  <div class="pick-modal" style="max-width:950px;">
+    <div class="pick-modal-header">
+      <div class="pick-modal-title">Choose Spells</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="spell-md-count" style="font-size:11px;color:var(--text3);"></span>
+        <button class="btn btn-primary" id="spell-md-accept" onclick="acceptSpellSelections()" style="padding:5px 14px;font-size:10px;">Accept</button>
+        <button class="pick-modal-close" onclick="closeSpellMD()">&times;</button>
+      </div>
+    </div>
+    <input class="pick-modal-search" id="spell-md-search" placeholder="Search spells…" oninput="renderSpellMD()">
+    <div class="md-layout">
+      <div class="md-list" id="spell-md-list"></div>
+      <div class="md-detail" id="spell-md-detail"><div class="md-detail-empty">Select a spell</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<div class="mobile-bottom-nav" id="mobile-bottom-nav" style="display:none;">
+  <div class="mobile-bottom-nav-inner">
+    <button class="mobile-nav-btn active" onclick="mobileNav('stats',this)">
+      <span class="nav-icon">⚔</span>
+      Stats
+    </button>
+    <button class="mobile-nav-btn" onclick="mobileNav('inventory',this)">
+      <span class="nav-icon">🎒</span>
+      Items
+    </button>
+    <button class="mobile-nav-btn" onclick="mobileNav('features',this)">
+      <span class="nav-icon">✦</span>
+      Traits
+    </button>
+    <button class="mobile-nav-btn" onclick="mobileNav('spells',this)">
+      <span class="nav-icon">✨</span>
+      Magic
+    </button>
+    <button class="mobile-nav-btn" onclick="mobileNav('notes',this)">
+      <span class="nav-icon">📜</span>
+      Notes
+    </button>
+    <button class="mobile-nav-btn" onclick="goToRoster()">
+      <span class="nav-icon">←</span>
+      Back
+    </button>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FOUNDRY VTT BRIDGE — postMessage communication
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'wop-request-character') {
+    // Gather character data from wizard state
+    var char = {};
+    if (typeof wzState !== 'undefined') {
+      char.name = wzState.name || '';
+      char.species = wzState.species || wzAppliedSpecies || '';
+      char.background = wzAppliedBackground || wzState.background || '';
+      char.level = wzState.level || 1;
+      char.cpRemaining = (wzState.cpTotal || 0) - (wzState.cpSpent || 0);
+      char.attrs = wzState.attrs || {str:0,agi:0,con:0,int:0,wil:0};
+      char.perc = wzState.perc || {hearing:0,sight:0,smell:0,arcane:0};
+      char.combat = wzState.combat || {action:1,reaction:1};
+      char.walkspeed = 9;
+      char.languages = ['Common'].concat((wzState.wzLanguages || []).map(function(l){return typeof l==='object'?l.name:l;}));
+      char.wordsOfPower = wzState.wordsOfPower || [];
+      char.traits = wzState.traits || [];
+      char.skills = wzState.skills || [];
+      char.spells = wzState.spells || [];
+      char.weaponSkills = wzState.weaponSkills || [];
+      char.armourProfs = wzState.armourProfs || [];
+      char.inventory = typeof wzCart !== 'undefined' ? wzCart : [];
+      char.biography = '';
+      // Build biography from backstory questions
+      if (wzState.bgQ) {
+        var bio = [];
+        if (wzState.bgQ.settlementType) bio.push('Grew up in ' + wzState.bgQ.settlementType.split(' — ')[0] + (wzState.bgQ.settlementName ? ' (' + wzState.bgQ.settlementName + ')' : '') + '.');
+        if (wzState.bgQ.familyStatus) bio.push('Family status: ' + wzState.bgQ.familyStatus + '.');
+        if (wzState.bgQ.vocation && wzState.bgQ.vocation !== '__custom__') bio.push('Vocation: ' + wzState.bgQ.vocation + '.');
+        else if (wzState.bgQ.vocationCustom) bio.push('Vocation: ' + wzState.bgQ.vocationCustom + '.');
+        if (wzState.bgQ.adventureCall) bio.push('Left home because: ' + wzState.bgQ.adventureCall.split(' — ')[0] + '.');
+        char.biography = '<p>' + bio.join(' ') + '</p>';
+      }
+    }
+    window.parent.postMessage({ type: 'wop-wizard-complete', character: char }, '*');
+  }
+});
+</script>
+</body>
+</html>

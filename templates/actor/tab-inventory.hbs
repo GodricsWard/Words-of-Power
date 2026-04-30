@@ -1,0 +1,85 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+  <!-- Weapons -->
+  <div class="item-section">
+    <h3 class="section-title">Weapons <a class="item-create" data-action="itemCreate" data-type="weapon"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each weapons}}
+      <div class="item-row" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="item-detail">{{system.damage}} {{system.damageType}}</span>
+        <a class="equip-toggle {{#if system.equipped}}equipped{{/if}}" data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Unequip{{else}}Equip{{/if}}">
+          <i class="fas {{#if system.equipped}}fa-shield-halved{{else}}fa-hand{{/if}}"></i>
+        </a>
+        <span class="item-qty">×{{system.quantity}}</span>
+        <span class="item-weight">{{system.weight}}kg</span>
+        <div class="item-controls">
+          <a data-action="itemChat"><i class="fas fa-comment"></i></a>
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Armour -->
+  <div class="item-section">
+    <h3 class="section-title">Armour <a class="item-create" data-action="itemCreate" data-type="armour"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each armour}}
+      <div class="item-row" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="item-detail">AV {{system.av}}{{#if system.bonusMinor}} (+{{system.bonusMinor}}m){{/if}}{{#if system.bonusModerate}} (+{{system.bonusModerate}}mod){{/if}}{{#if system.bonusMajor}} (+{{system.bonusMajor}}maj){{/if}}</span>
+        <span class="item-detail">{{system.category}}</span>
+        <a class="equip-toggle {{#if system.equipped}}equipped{{/if}}" data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Unequip{{else}}Equip{{/if}}">
+          <i class="fas {{#if system.equipped}}fa-shield-halved{{else}}fa-hand{{/if}}"></i>
+        </a>
+        <span class="item-weight">{{system.weight}}kg</span>
+        <div class="item-controls">
+          <a data-action="itemChat"><i class="fas fa-comment"></i></a>
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Gear -->
+  <div class="item-section">
+    <h3 class="section-title">Gear & Supplies <a class="item-create" data-action="itemCreate" data-type="gear"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each gear}}
+      <div class="item-row" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="item-detail">{{system.notes}}</span>
+        <a class="equip-toggle {{#if system.equipped}}equipped{{/if}}" data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Unequip{{else}}Equip{{/if}}">
+          <i class="fas {{#if system.equipped}}fa-shield-halved{{else}}fa-hand{{/if}}"></i>
+        </a>
+        <span class="item-qty">×{{system.quantity}}</span>
+        <span class="item-weight">{{system.weight}}kg</span>
+        <div class="item-controls">
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="inventory-footer">
+    {{#if system.encumbrance}}
+    <div class="encumbrance"><span class="enc-label">Carrying:</span> <span class="enc-value {{#if (gt system.encumbrance.value system.encumbrance.max)}}overloaded{{/if}}">{{system.encumbrance.value}} / {{system.encumbrance.max}} kg</span></div>
+    {{/if}}
+    {{#if isCharacter}}
+    <div class="currency">
+      <label>GP <input type="number" name="system.currency.gp" value="{{system.currency.gp}}" min="0" /></label>
+      <label>SP <input type="number" name="system.currency.sp" value="{{system.currency.sp}}" min="0" /></label>
+      <label>CP <input type="number" name="system.currency.cp" value="{{system.currency.cp}}" min="0" /></label>
+    </div>
+    {{/if}}
+  </div>
+</section>

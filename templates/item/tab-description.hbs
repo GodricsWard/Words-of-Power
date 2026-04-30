@@ -1,0 +1,125 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+
+  {{!-- Skills: 3 proficiency description boxes --}}
+  {{#if isSkill}}
+  <div class="proficiency-abilities">
+
+    {{!-- Basic = the main skill description --}}
+    <div class="prof-ability-box basic {{#if (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★ Basic</span>
+        {{#unless (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.description" rows="3" placeholder="Basic skill description…">{{system.description}}</textarea>
+      {{else}}
+      {{#if (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}
+      <div class="prof-ability-text">{{{system.description}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Basic proficiency to see this description.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+
+    <div class="prof-ability-box proficient {{#if (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★★ Proficient</span>
+        {{#unless (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.descProficient" rows="3" placeholder="Proficient description…">{{system.descProficient}}</textarea>
+      {{else}}
+      {{#if (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}
+      <div class="prof-ability-text">{{{system.descProficient}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Proficient to unlock.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+
+    <div class="prof-ability-box mastery {{#if (eq system.proficiency "mastery")}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★★★ Mastery</span>
+        {{#unless (eq system.proficiency "mastery")}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.descMastery" rows="3" placeholder="Mastery description…">{{system.descMastery}}</textarea>
+      {{else}}
+      {{#if (eq system.proficiency "mastery")}}
+      <div class="prof-ability-text">{{{system.descMastery}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Mastery to unlock.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{!-- Weapon Skills: 3 ability boxes --}}
+  {{#if isWeaponSkill}}
+  <div class="proficiency-abilities">
+
+    <div class="prof-ability-box basic {{#if (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★ Basic</span>
+        {{#unless (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.abilityBasic" rows="3" placeholder="Basic ability…">{{system.abilityBasic}}</textarea>
+      {{else}}
+      {{#if (or (eq system.proficiency "basic") (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}
+      <div class="prof-ability-text">{{{system.abilityBasic}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Basic proficiency to unlock.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+
+    <div class="prof-ability-box proficient {{#if (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★★ Proficient</span>
+        {{#unless (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.abilityProficient" rows="3" placeholder="Proficient ability…">{{system.abilityProficient}}</textarea>
+      {{else}}
+      {{#if (or (eq system.proficiency "proficient") (eq system.proficiency "mastery"))}}
+      <div class="prof-ability-text">{{{system.abilityProficient}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Proficient to unlock.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+
+    <div class="prof-ability-box mastery {{#if (eq system.proficiency "mastery")}}unlocked{{else}}locked{{/if}}">
+      <div class="prof-ability-header">
+        <span class="prof-ability-tier">★★★ Mastery</span>
+        {{#unless (eq system.proficiency "mastery")}}<span class="prof-locked-tag">Locked</span>{{/unless}}
+      </div>
+      {{#if isEditable}}
+      <textarea name="system.abilityMastery" rows="3" placeholder="Mastery ability…">{{system.abilityMastery}}</textarea>
+      {{else}}
+      {{#if (eq system.proficiency "mastery")}}
+      <div class="prof-ability-text">{{{system.abilityMastery}}}</div>
+      {{else}}
+      <div class="prof-ability-text locked-text">Reach Mastery to unlock.</div>
+      {{/if}}
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{!-- All other item types: plain description --}}
+  {{#unless isSkill}}
+  {{#unless isWeaponSkill}}
+  <div class="plain-description">
+    <h3 class="block-title">Description</h3>
+    {{#if isEditable}}
+    <textarea name="system.description" rows="6" placeholder="Item description…" class="desc-textarea">{{system.description}}</textarea>
+    {{else}}
+    <div class="desc-text">{{{enrichedDescription}}}</div>
+    {{/if}}
+  </div>
+  {{/unless}}
+  {{/unless}}
+</section>

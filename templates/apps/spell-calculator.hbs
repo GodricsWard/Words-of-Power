@@ -1,0 +1,218 @@
+{{!-- ═══════════════════════════════════════════════════════════════ --}}
+{{!-- SPELL COST CALCULATOR — full parity with spell_system.js        --}}
+{{!-- ═══════════════════════════════════════════════════════════════ --}}
+<div class="spell-calc-body">
+
+  {{!-- ── LEFT: Inputs ── --}}
+  <div class="scc-inputs">
+
+    {{!-- Name + School --}}
+    <div class="scc-row-2">
+      <div class="scc-field">
+        <label>Spell Name</label>
+        <input type="text" data-field="name" value="{{state.name}}" placeholder="Name your spell…" />
+      </div>
+      <div class="scc-field">
+        <label>School</label>
+        <select data-field="school">
+          {{#each schools}}
+          <option value="{{this}}"{{#if (eq this @root.state.school)}} selected{{/if}}>{{this}}</option>
+          {{/each}}
+        </select>
+      </div>
+    </div>
+
+    {{!-- Delivery --}}
+    <div class="scc-field">
+      <label>Delivery</label>
+      <div class="scc-btn-group">
+        <button type="button" class="scc-opt{{#if (eq state.delivery 'targeted')}} active{{/if}}" data-action="setDelivery" data-value="targeted">Targeted</button>
+        <button type="button" class="scc-opt{{#if (eq state.delivery 'area')}} active{{/if}}"     data-action="setDelivery" data-value="area">Area</button>
+        <button type="button" class="scc-opt{{#if (eq state.delivery 'self')}} active{{/if}}"     data-action="setDelivery" data-value="self">Self</button>
+      </div>
+      {{#if deliveryHint}}<div class="scc-field-hint">{{deliveryHint}}</div>{{/if}}
+    </div>
+
+    {{!-- Range (targeted only) --}}
+    {{#if (eq state.delivery 'targeted')}}
+    <div class="scc-field">
+      <label>Range (m) — 1 mana per 3 m</label>
+      <div class="scc-slider-row">
+        <input type="range"  data-field="range" value="{{state.range}}" min="0" max="60" step="1.5" />
+        <input type="number" data-field="range" value="{{state.range}}" min="0" step="1.5" class="scc-num-input" />
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- AoE (area only) --}}
+    {{#if (eq state.delivery 'area')}}
+    <div class="scc-field">
+      <label>Shape</label>
+      <div class="scc-btn-group">
+        {{#each shapes}}
+        <button type="button" class="scc-opt{{#if active}} active{{/if}}" data-action="setShape" data-value="{{key}}">{{label}}</button>
+        {{/each}}
+      </div>
+      {{#if shapeHint}}<div class="scc-field-hint">{{shapeHint}}</div>{{/if}}
+    </div>
+    <div class="scc-field">
+      <label>{{shapeSizeLabel}}</label>
+      <div class="scc-slider-row">
+        <input type="range"  data-field="shapeSize" value="{{state.shapeSize}}" min="0" max="30" step="1.5" />
+        <input type="number" data-field="shapeSize" value="{{state.shapeSize}}" min="0" step="1.5" class="scc-num-input" />
+      </div>
+    </div>
+    <div class="scc-field">
+      <label>Placement Range (m) — 1 mana per 3 m</label>
+      <div class="scc-slider-row">
+        <input type="range"  data-field="areaRange" value="{{state.areaRange}}" min="0" max="60" step="1.5" />
+        <input type="number" data-field="areaRange" value="{{state.areaRange}}" min="0" step="1.5" class="scc-num-input" />
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- Effect --}}
+    <div class="scc-field">
+      <label>Effect</label>
+      <div class="scc-btn-group">
+        <button type="button" class="scc-opt{{#if (eq state.effect 'damage')}} active{{/if}}"   data-action="setEffect" data-value="damage">Damage</button>
+        <button type="button" class="scc-opt{{#if (eq state.effect 'save')}} active{{/if}}"     data-action="setEffect" data-value="save">Save/Control</button>
+        <button type="button" class="scc-opt{{#if (eq state.effect 'utility')}} active{{/if}}"  data-action="setEffect" data-value="utility">Utility</button>
+        <button type="button" class="scc-opt{{#if (eq state.effect 'buff')}} active{{/if}}"     data-action="setEffect" data-value="buff">Buff</button>
+        <button type="button" class="scc-opt{{#if (eq state.effect 'illusion')}} active{{/if}}" data-action="setEffect" data-value="illusion">Illusion</button>
+      </div>
+    </div>
+
+    {{!-- Buff fields --}}
+    {{#if (eq state.effect 'buff')}}
+    <div class="scc-buff-grid">
+      <div class="scc-field"><label>+Attr (10/ea)</label>  <input type="number" data-field="buffAttr"   value="{{state.buffAttr}}"   min="0" max="5" /></div>
+      <div class="scc-field"><label>+Perc (3/ea)</label>   <input type="number" data-field="buffPerc"   value="{{state.buffPerc}}"   min="0" max="5" /></div>
+      <div class="scc-field"><label>+Action (10/ea)</label><input type="number" data-field="buffAction" value="{{state.buffAction}}" min="0" max="3" /></div>
+      <div class="scc-field"><label>+Def (3/ea)</label>    <input type="number" data-field="buffDef"    value="{{state.buffDef}}"    min="0" max="10" /></div>
+      <div class="scc-field"><label>+Move m</label>        <input type="number" data-field="buffMove"   value="{{state.buffMove}}"   min="0" max="30" step="1.5" /></div>
+      <div class="scc-field"><label>+d4 Dice (3/ea)</label><input type="number" data-field="buffDice"   value="{{state.buffDice}}"   min="0" max="5" /></div>
+    </div>
+    {{/if}}
+
+    {{!-- Illusion fields --}}
+    {{#if (eq state.effect 'illusion')}}
+    <div class="scc-row-2">
+      <div class="scc-field">
+        <label>Size / Complexity (1–10)</label>
+        <input type="number" data-field="illusionSize" value="{{state.illusionSize}}" min="0" max="10" step="1" />
+      </div>
+      <div class="scc-field">
+        <label>Type</label>
+        <div class="scc-btn-group">
+          {{#each illusionTypes}}
+          <button type="button" class="scc-opt{{#if (eq this.key @root.state.illusionType)}} active{{/if}}"
+                  data-action="setIllusionType" data-value="{{key}}">{{label}}</button>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- Power --}}
+    {{#unless (eq state.effect 'buff')}}
+    {{#unless (eq state.effect 'illusion')}}
+    <div class="scc-field">
+      <label>
+        Power
+        {{#if (eq state.effect 'damage')}}(dmg, max {{sp}}){{/if}}
+        {{#if (eq state.effect 'save')}}(DC {{add 10 state.power}}, max DC {{add 10 sp}}){{/if}}
+      </label>
+      <div class="scc-slider-row">
+        <input type="range"  data-field="power" value="{{state.power}}" min="0" max="{{sp}}" step="1" />
+        <input type="number" data-field="power" value="{{state.power}}" min="0" max="{{sp}}"          class="scc-num-input" />
+      </div>
+      {{#if powerHint}}<div class="scc-field-hint{{#if dmgBreach}} danger{{/if}}{{#if saveBreach}} danger{{/if}}">{{powerHint}}</div>{{/if}}
+    </div>
+    {{/unless}}
+    {{/unless}}
+
+    {{!-- Word of Power --}}
+    <div class="scc-field">
+      <label>Word of Power (optional bonus mana)</label>
+      <select data-field="wopWord">
+        <option value="">— None —</option>
+        {{#each wordsOfPower}}
+        <option value="{{word}}"{{#if (eq word @root.state.wopWord)}} selected{{/if}}>{{word}} ({{english}})</option>
+        {{/each}}
+      </select>
+    </div>
+
+    {{!-- Ongoing --}}
+    <div class="scc-field">
+      <label class="scc-check-label">
+        <input type="checkbox" data-field="ongoing" {{#if state.ongoing}}checked{{/if}} />
+        Ongoing sustained spell
+        {{#if state.ongoing}}<span class="scc-ongoing-cost">({{ongoingCost}} mana/turn)</span>{{/if}}
+      </label>
+    </div>
+
+  </div>{{!-- /scc-inputs --}}
+
+  {{!-- ── RIGHT: Breakdown ── --}}
+  <div class="scc-breakdown-panel">
+    <h3 class="scc-breakdown-title">Cost Breakdown</h3>
+
+    <div class="scc-lines">
+      {{#if lines.length}}
+        {{#each lines}}
+        <div class="scc-line">
+          <span class="scc-line-label">{{label}}</span>
+          <span class="scc-line-val{{#if blue}} blue{{/if}}">{{val}}</span>
+        </div>
+        {{/each}}
+      {{else}}
+        <div class="scc-empty">Adjust parameters to calculate cost.</div>
+      {{/if}}
+    </div>
+
+    <div class="scc-total-row">
+      <span>Total</span>
+      <span class="scc-total{{#if dmgBreach}} breach{{/if}}{{#if saveBreach}} breach{{/if}}">{{total}}</span>
+      <span class="scc-mana-label">mana</span>
+    </div>
+
+    <div class="scc-tier-row">Tier {{tier}}</div>
+
+    {{#if state.ongoing}}
+    <div class="scc-ongoing-row">Sustained: <strong>{{ongoingCost}}</strong> mana/turn</div>
+    {{/if}}
+
+    {{!-- Rule warnings --}}
+    {{#if dmgBreach}}
+    <div class="scc-warn">⚠ Damage ({{state.power}}) exceeds Spell Power ({{sp}}). Max: {{sp}}.</div>
+    {{/if}}
+    {{#if saveBreach}}
+    <div class="scc-warn">⚠ Save DC ({{add 10 state.power}}) exceeds cap (DC {{add 10 sp}}). Reduce Power to {{sp}} or below.</div>
+    {{/if}}
+
+    {{!-- Mana warnings --}}
+    {{#if manaWarning}}
+    <div class="scc-mana-warn scc-mana-warn--{{manaWarningClass}}">{{manaWarning}}</div>
+    {{/if}}
+
+    {{!-- Regen note --}}
+    {{#if regenNote}}
+    <div class="scc-regen-note scc-regen-note--{{regenNoteClass}}">{{regenNote}}</div>
+    {{/if}}
+
+    {{!-- Actor mana bar --}}
+    <div class="scc-mana-bar-row">
+      <span class="scc-mana-bar-label">Your Mana</span>
+      <span class="scc-mana-bar-val">{{manaCur}} / {{manaMax}}</span>
+      <span class="scc-mana-bar-regen">+{{manaRegen}}/turn regen</span>
+    </div>
+
+    <button type="button" class="wizard-apply-btn" data-action="addSpell"
+            {{#if dmgBreach}}disabled{{/if}}
+            {{#if saveBreach}}disabled{{/if}}>
+      <i class="fas fa-plus"></i> Add Spell to Character
+    </button>
+  </div>
+
+</div>

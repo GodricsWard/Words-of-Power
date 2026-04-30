@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Build artifacts
+*.zip
+node_modules/
+
+# Foundry locks (LevelDB write locks — not needed in source control)
+packs/*/LOCK
+packs/*/lost/

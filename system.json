@@ -1,0 +1,107 @@
+{
+  "id": "words-of-power",
+  "title": "Words of Power",
+  "description": "A late medieval fantasy TTRPG system with melee exchanges, mana-based magic, and deep character customisation.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.360"
+  },
+  "authors": [
+    {
+      "name": "Chris",
+      "flags": {}
+    }
+  ],
+  "esmodules": [
+    "words-of-power.mjs"
+  ],
+  "styles": [
+    "styles/system-lapis.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {
+        "htmlFields": [
+          "biography"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "biography"
+        ]
+      }
+    },
+    "Item": {
+      "weapon": {},
+      "armour": {},
+      "gear": {},
+      "spell": {},
+      "trait": {},
+      "skill": {},
+      "weaponskill": {}
+    }
+  },
+  "grid": {
+    "type": 1,
+    "distance": 1.5,
+    "units": "m"
+  },
+  "primaryTokenAttribute": "health",
+  "secondaryTokenAttribute": "mana",
+  "packs": [
+    {
+      "name": "languages",
+      "label": "Languages",
+      "path": "packs/languages",
+      "type": "Item",
+      "system": "words-of-power"
+    },
+    {
+      "name": "words-of-power",
+      "label": "Words of Power",
+      "path": "packs/words-of-power",
+      "type": "Item",
+      "system": "words-of-power"
+    },
+    {
+      "name": "spells",
+      "label": "Spells",
+      "path": "packs/spells",
+      "type": "Item",
+      "system": "words-of-power"
+    },
+    {
+      "name": "traits",
+      "label": "Traits",
+      "path": "packs/traits",
+      "type": "Item",
+      "system": "words-of-power"
+    },
+    {
+      "name": "skills",
+      "label": "Skills",
+      "path": "packs/skills",
+      "type": "Item",
+      "system": "words-of-power"
+    },
+    {
+      "name": "items",
+      "label": "Equipment & Items",
+      "path": "packs/items",
+      "type": "Item",
+      "system": "words-of-power"
+    }
+  ],
+  "url": "https://github.com/GodricsWard/WOPVTT",
+  "manifest": "https://raw.githubusercontent.com/GodricsWard/WOPVTT/main/system.json",
+  "download": "https://github.com/GodricsWard/WOPVTT/releases/latest/download/words-of-power.zip",
+  "changelog": "https://github.com/GodricsWard/WOPVTT/blob/main/CHANGELOG.md"
+}

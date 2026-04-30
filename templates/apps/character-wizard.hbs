@@ -1,0 +1,143 @@
+<div class="wiz-body">
+  <nav class="wiz-steps">
+    {{#each steps}}
+    <button type="button" class="wiz-step-btn {{cssClass}}" data-action="wizStep" data-step="{{num}}">{{label}}</button>
+    {{/each}}
+  </nav>
+
+  <div class="wiz-cp-bar {{#if cpNegative}}negative{{/if}}">
+    <span class="wiz-cp-label">CP Remaining</span>
+    <span class="wiz-cp-value">{{cpRemaining}} / {{cpTotal}}</span>
+    <span class="wiz-cp-spent">({{cpSpent}} spent)</span>
+  </div>
+
+  <!-- Step 1: Identity -->
+  {{#if (eq step 1)}}
+  <div class="wiz-panel">
+    <h3>Identity</h3>
+    <div class="form-group"><label>Name</label><input type="text" data-wz-field="name" value="{{state.name}}" placeholder="Character name…" /></div>
+    <div class="form-group"><label>Species</label><input type="text" data-wz-field="species" value="{{state.species}}" placeholder="Human, Dwarf, Halfling…" /></div>
+    <div class="form-group"><label>Background</label><input type="text" data-wz-field="background" value="{{state.background}}" placeholder="Blacksmith, Sailor…" /></div>
+    <div class="form-group"><label>Level</label><input type="number" data-wz-field="level" value="{{state.level}}" min="1" /></div>
+    <p class="wiz-hint">Level {{state.level}} = {{cpTotal}} CP (40 base + {{multiply (subtract state.level 1) 15}} from levels)</p>
+  </div>
+  {{/if}}
+
+  <!-- Step 2: Attributes -->
+  {{#if (eq step 2)}}
+  <div class="wiz-panel">
+    <h3>Attributes <span class="wiz-cost-note">10 CP per point</span></h3>
+    {{#each attributeList}}
+    <div class="wiz-attr-row">
+      <span class="wiz-attr-label">{{label}}</span>
+      <span class="wiz-attr-desc">{{desc}}</span>
+      <button type="button" class="wiz-btn" data-action="attrDown" data-key="{{key}}">−</button>
+      <span class="wiz-attr-value {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}">
+        {{#if (gt value 0)}}+{{/if}}{{value}}
+      </span>
+      <button type="button" class="wiz-btn" data-action="attrUp" data-key="{{key}}">+</button>
+      <span class="wiz-attr-cost">{{multiply (abs value) 10}} CP</span>
+    </div>
+    {{/each}}
+
+    <h3 style="margin-top:16px;">Perception <span class="wiz-cost-note">Escalating (5, 7, 11, 16, 25 CP)</span></h3>
+    {{#each perceptionList}}
+    <div class="wiz-attr-row">
+      <span class="wiz-attr-label">{{label}}</span>
+      <button type="button" class="wiz-btn" data-action="percDown" data-key="{{key}}">−</button>
+      <span class="wiz-attr-value {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}">
+        {{#if (gt value 0)}}+{{/if}}{{value}}
+      </span>
+      <button type="button" class="wiz-btn" data-action="percUp" data-key="{{key}}">+</button>
+      <span class="wiz-attr-cost">next: {{cost}} CP</span>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <!-- Step 3: Combat Stats -->
+  {{#if (eq step 3)}}
+  <div class="wiz-panel">
+    <h3>Combat Stats</h3>
+    {{#each combatStats}}
+    <div class="wiz-attr-row">
+      <span class="wiz-attr-label">{{label}}</span>
+      <span class="wiz-attr-desc">{{desc}}</span>
+      <button type="button" class="wiz-btn" data-action="combatDown" data-key="{{key}}">−</button>
+      <span class="wiz-attr-value">{{value}}</span>
+      <button type="button" class="wiz-btn" data-action="combatUp" data-key="{{key}}">+</button>
+      <span class="wiz-attr-cost">next: {{nextCost}} CP</span>
+    </div>
+    {{/each}}
+
+    <h3 style="margin-top:16px;">Armour Proficiency</h3>
+    <div class="wiz-prof-grid">
+      {{#each armourProfs}}
+      <button type="button" class="wiz-prof-btn {{#if owned}}active{{/if}}" data-action="toggleWizArmour" data-key="{{key}}">
+        {{label}} <span class="wiz-cost-note">{{cost}} CP</span>
+      </button>
+      {{/each}}
+    </div>
+    <p class="wiz-hint">Heavy includes Medium and Light. Medium includes Light.</p>
+  </div>
+  {{/if}}
+
+  <!-- Step 4: Languages -->
+  {{#if (eq step 4)}}
+  <div class="wiz-panel">
+    <h3>Languages <span class="wiz-cost-note">3 CP each · Common is free</span></h3>
+    <div class="language-checkboxes wiz-lang-grid">
+      {{#each languageOptions}}
+      <label class="lang-check {{#if checked}}checked{{/if}} {{#if free}}free{{/if}}">
+        <input type="checkbox" {{#if checked}}checked{{/if}} {{#if free}}disabled{{/if}} data-action="toggleWizLang" data-lang="{{name}}" />
+        {{name}} {{#if free}}<span class="wiz-cost-note">(free)</span>{{/if}}
+      </label>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <!-- Step 5: Summary & Apply -->
+  {{#if (eq step 5)}}
+  <div class="wiz-panel">
+    <h3>Summary</h3>
+    <div class="wiz-summary">
+      <div class="wiz-summary-row"><strong>{{state.name}}</strong> — Level {{state.level}} {{state.species}}</div>
+      <div class="wiz-summary-row">Background: {{state.background}}</div>
+      <div class="wiz-summary-section">
+        <span class="wiz-summary-heading">Attributes</span>
+        <div class="wiz-summary-stats">
+          STR {{state.attrs.str}} · AGI {{state.attrs.agi}} · CON {{state.attrs.con}} · INT {{state.attrs.int}} · WIL {{state.attrs.wil}}
+        </div>
+      </div>
+      <div class="wiz-summary-section">
+        <span class="wiz-summary-heading">Perception</span>
+        <div class="wiz-summary-stats">
+          Hearing {{state.perc.hearing}} · Sight {{state.perc.sight}} · Smell {{state.perc.smell}} · Arcane {{state.perc.arcane}}
+        </div>
+      </div>
+      <div class="wiz-summary-section">
+        <span class="wiz-summary-heading">Combat</span>
+        <div class="wiz-summary-stats">
+          Actions {{state.combat.action}} · Reactions {{state.combat.reaction}} · Walk {{state.walkspeed}}m
+        </div>
+      </div>
+      <div class="wiz-summary-section">
+        <span class="wiz-summary-heading">Languages</span>
+        <div class="wiz-summary-stats">{{join state.languages ", "}}</div>
+      </div>
+      <div class="wiz-summary-section">
+        <span class="wiz-summary-heading">Armour</span>
+        <div class="wiz-summary-stats">
+          {{#if state.armourProfs.length}}{{join state.armourProfs ", "}}{{else}}None{{/if}}
+        </div>
+      </div>
+      <div class="wiz-summary-row wiz-cp-final">CP Remaining: <strong>{{cpRemaining}}</strong></div>
+    </div>
+    {{#if cpNegative}}<div class="scc-warn">⚠ You have overspent CP by {{abs cpRemaining}} points.</div>{{/if}}
+    <button type="button" class="wizard-apply-btn" data-action="applyWizard">
+      <i class="fas fa-check"></i> Apply to Character Sheet
+    </button>
+  </div>
+  {{/if}}
+</div>

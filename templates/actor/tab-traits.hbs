@@ -1,0 +1,104 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+  <!-- Traits -->
+  <div class="item-section">
+    <h3 class="section-title">Traits <a class="item-create" data-action="itemCreate" data-type="trait"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each traits}}
+      <div class="item-row trait-row {{#if system.isRacial}}racial{{/if}} {{#if system.isForced}}forced{{/if}}" data-item-id="{{_id}}">
+        <span class="trait-cat">{{system.category}}</span>
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        {{#if system.isForced}}<span class="trait-badge forced">Forced</span>{{/if}}
+        {{#if system.isRacial}}<span class="trait-badge racial">Racial</span>{{/if}}
+        <div class="item-controls">
+          <a data-action="itemChat"><i class="fas fa-comment"></i></a>
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Skills -->
+  <div class="item-section">
+    <h3 class="section-title">Skills <a class="item-create" data-action="itemCreate" data-type="skill"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each skills}}
+      <div class="item-row skill-row" data-item-id="{{_id}}">
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="skill-prof {{system.proficiency}}">
+          {{#if (eq system.proficiency "mastery")}}★★★{{else if (eq system.proficiency "proficient")}}★★{{else if (eq system.proficiency "basic")}}★{{else}}○{{/if}}
+          {{system.proficiency}}
+        </span>
+        {{#if system.source}}<span class="skill-source">{{system.source}}</span>{{/if}}
+        <div class="item-controls">
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Weapon Skills -->
+  <div class="item-section">
+    <h3 class="section-title">Weapon Skills <a class="item-create" data-action="itemCreate" data-type="weaponskill"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each weaponskills}}
+      <div class="item-row skill-row" data-item-id="{{_id}}">
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="skill-prof {{system.proficiency}}">
+          {{#if (eq system.proficiency "mastery")}}★★★{{else if (eq system.proficiency "proficient")}}★★{{else if (eq system.proficiency "basic")}}★{{else}}○{{/if}}
+          {{system.proficiency}}
+        </span>
+        <span class="ws-bonus">
+          {{#if (eq system.proficiency "untrained")}}−1 hit, −1 spd{{/if}}
+          {{#if (eq system.proficiency "basic")}}+0{{/if}}
+          {{#if (eq system.proficiency "proficient")}}+1 hit{{/if}}
+          {{#if (eq system.proficiency "mastery")}}+2 hit{{/if}}
+        </span>
+        <div class="item-controls">
+          <a data-action="itemChat"><i class="fas fa-comment"></i></a>
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Armour Proficiency -->
+  <div class="item-section">
+    <h3 class="section-title">Armour Proficiency</h3>
+    <div class="armour-badges">
+      {{#each (array "light" "medium" "heavy" "shield")}}
+      <button type="button" class="armour-badge {{#if (lookup @root.system.armourProf this)}}active{{/if}}"
+              data-action="toggleArmourProf" data-prof="{{this}}" {{#unless @root.editMode}}disabled{{/unless}}>
+        {{this}}
+      </button>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- Languages -->
+  {{#if isCharacter}}
+  <div class="item-section">
+    <h3 class="section-title">Languages</h3>
+    {{#if editMode}}
+    <div class="language-checkboxes">
+      {{#each languageOptions}}
+      <label class="lang-check {{#if checked}}checked{{/if}}">
+        <input type="checkbox" {{#if checked}}checked{{/if}} data-action="toggleLanguage" data-lang="{{name}}" />
+        {{name}}
+      </label>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="language-tags">
+      {{#each system.languages}}<span class="lang-tag">{{this}}</span>{{/each}}
+      {{#unless system.languages.length}}<span class="empty-hint">No languages — unlock to edit</span>{{/unless}}
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

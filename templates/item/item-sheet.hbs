@@ -1,0 +1,266 @@
+<div class="wop-item-sheet {{type}}">
+  <header class="item-header">
+    <img class="item-img" src="{{document.img}}" data-edit="img" />
+    <h1 class="item-name">
+      <input name="name" type="text" value="{{document.name}}" placeholder="Item Name" />
+    </h1>
+    <span class="item-type-badge">{{type}}</span>
+  </header>
+
+  <div class="item-body">
+    {{!-- Weapon Fields --}}
+    {{#if (eq type "weapon")}}
+    <div class="form-group">
+      <label>Damage</label>
+      <input type="text" name="system.damage" value="{{system.damage}}" />
+    </div>
+    <div class="form-group">
+      <label>Damage Type</label>
+      <select name="system.damageType">
+        <option value="slashing" {{#if (eq system.damageType "slashing")}}selected{{/if}}>Slashing</option>
+        <option value="piercing" {{#if (eq system.damageType "piercing")}}selected{{/if}}>Piercing</option>
+        <option value="bludgeoning" {{#if (eq system.damageType "bludgeoning")}}selected{{/if}}>Bludgeoning</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Attack Speed</label>
+      <input type="number" name="system.attackSpeed" value="{{system.attackSpeed}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Range (m)</label>
+      <input type="number" name="system.range" value="{{system.range}}" min="0" step="0.5" />
+    </div>
+    <div class="form-group">
+      <label>Max Range (m)</label>
+      <input type="number" name="system.maxRange" value="{{system.maxRange}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Weight (kg)</label>
+      <input type="number" name="system.weight" value="{{system.weight}}" min="0" step="0.1" />
+    </div>
+    <div class="form-group">
+      <label>Value</label>
+      <input type="text" name="system.value" value="{{system.value}}" />
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" name="system.quantity" value="{{system.quantity}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}} /> Equipped
+      </label>
+      <label>
+        <input type="checkbox" name="system.proficient" {{#if system.proficient}}checked{{/if}} /> Proficient
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Properties (comma-separated)</label>
+      <input type="text" name="system.properties" value="{{join system.properties ", "}}" />
+    </div>
+    {{/if}}
+
+    {{!-- Armour Fields --}}
+    {{#if (eq type "armour")}}
+    <div class="form-group">
+      <label>Category</label>
+      <select name="system.category">
+        <option value="light" {{#if (eq system.category "light")}}selected{{/if}}>Light</option>
+        <option value="medium" {{#if (eq system.category "medium")}}selected{{/if}}>Medium</option>
+        <option value="heavy" {{#if (eq system.category "heavy")}}selected{{/if}}>Heavy</option>
+        <option value="shield" {{#if (eq system.category "shield")}}selected{{/if}}>Shield</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>AV (Minor / Moderate / Major)</label>
+      <div class="av-inputs">
+        <input type="number" name="system.av.minor" value="{{system.av.minor}}" min="0" placeholder="Minor" />
+        <input type="number" name="system.av.moderate" value="{{system.av.moderate}}" min="0" placeholder="Moderate" />
+        <input type="number" name="system.av.major" value="{{system.av.major}}" min="0" placeholder="Major" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="system.stealthDisadv" {{#if system.stealthDisadv}}checked{{/if}} />
+        Stealth Disadvantage
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Weight (kg)</label>
+      <input type="number" name="system.weight" value="{{system.weight}}" min="0" step="0.1" />
+    </div>
+    <div class="form-group">
+      <label>Value</label>
+      <input type="text" name="system.value" value="{{system.value}}" />
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}} /> Equipped
+      </label>
+    </div>
+    {{/if}}
+
+    {{!-- Gear Fields --}}
+    {{#if (eq type "gear")}}
+    <div class="form-group">
+      <label>Category</label>
+      <input type="text" name="system.category" value="{{system.category}}" />
+    </div>
+    <div class="form-group">
+      <label>Weight (kg)</label>
+      <input type="number" name="system.weight" value="{{system.weight}}" min="0" step="0.1" />
+    </div>
+    <div class="form-group">
+      <label>Value</label>
+      <input type="text" name="system.value" value="{{system.value}}" />
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" name="system.quantity" value="{{system.quantity}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Uses</label>
+      <div class="uses-inputs">
+        <input type="number" name="system.uses.value" value="{{system.uses.value}}" min="0" /> /
+        <input type="number" name="system.uses.max" value="{{system.uses.max}}" min="0" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <input type="text" name="system.notes" value="{{system.notes}}" />
+    </div>
+    {{/if}}
+
+    {{!-- Spell Fields --}}
+    {{#if (eq type "spell")}}
+    <div class="form-group">
+      <label>Tier</label>
+      <select name="system.tier">
+        {{#each (array 1 2 3 4 5)}}
+        <option value="{{this}}" {{#if (eq this ../system.tier)}}selected{{/if}}>Tier {{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>School</label>
+      <select name="system.school">
+        {{#each schools}}
+        <option value="{{this}}" {{#if (eq this ../system.school)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Cast Time</label>
+      <input type="text" name="system.castTime" value="{{system.castTime}}" />
+    </div>
+    <div class="form-group">
+      <label>Delivery</label>
+      <select name="system.delivery">
+        <option value="targeted" {{#if (eq system.delivery "targeted")}}selected{{/if}}>Targeted</option>
+        <option value="area" {{#if (eq system.delivery "area")}}selected{{/if}}>Area</option>
+        <option value="self" {{#if (eq system.delivery "self")}}selected{{/if}}>Self</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Effect</label>
+      <select name="system.effect">
+        <option value="damage" {{#if (eq system.effect "damage")}}selected{{/if}}>Damage</option>
+        <option value="healing" {{#if (eq system.effect "healing")}}selected{{/if}}>Healing</option>
+        <option value="buff" {{#if (eq system.effect "buff")}}selected{{/if}}>Buff</option>
+        <option value="debuff" {{#if (eq system.effect "debuff")}}selected{{/if}}>Debuff</option>
+        <option value="utility" {{#if (eq system.effect "utility")}}selected{{/if}}>Utility</option>
+        <option value="illusion" {{#if (eq system.effect "illusion")}}selected{{/if}}>Illusion</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Power</label>
+      <input type="number" name="system.power" value="{{system.power}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Range (m)</label>
+      <input type="number" name="system.range" value="{{system.range}}" min="0" step="0.5" />
+    </div>
+    <div class="form-group">
+      <label>Mana Cost</label>
+      <input type="number" name="system.manaCast" value="{{system.manaCast}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="system.ongoing" {{#if system.ongoing}}checked{{/if}} /> Ongoing
+      </label>
+    </div>
+    {{#if system.ongoing}}
+    <div class="form-group">
+      <label>Mana/Turn</label>
+      <input type="number" name="system.manaPerTurn" value="{{system.manaPerTurn}}" min="0" />
+    </div>
+    {{/if}}
+    <div class="form-group">
+      <label>Words of Power</label>
+      <input type="text" name="system.words" value="{{join system.words ", "}}" placeholder="Ignis, Ventus" />
+    </div>
+    <div class="form-group">
+      <label>Reagents</label>
+      <input type="text" name="system.reagents" value="{{system.reagents}}" />
+    </div>
+    {{/if}}
+
+    {{!-- Trait Fields --}}
+    {{#if (eq type "trait")}}
+    <div class="form-group">
+      <label>Category</label>
+      <select name="system.category">
+        {{#each traitCategories}}
+        <option value="{{this}}" {{#if (eq this ../system.category)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Source</label>
+      <input type="text" name="system.source" value="{{system.source}}" placeholder="e.g. Elven heritage" />
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="system.isRacial" {{#if system.isRacial}}checked{{/if}} /> Racial Trait
+      </label>
+      <label>
+        <input type="checkbox" name="system.isForced" {{#if system.isForced}}checked{{/if}} /> Forced Trait
+      </label>
+    </div>
+    {{/if}}
+
+    {{!-- Skill Fields --}}
+    {{#if (eq type "skill")}}
+    <div class="form-group">
+      <label>Proficiency</label>
+      <select name="system.proficiency">
+        <option value="proficient" {{#if (eq system.proficiency "proficient")}}selected{{/if}}>Proficient</option>
+        <option value="mastery" {{#if (eq system.proficiency "mastery")}}selected{{/if}}>Mastery</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Source</label>
+      <input type="text" name="system.source" value="{{system.source}}" placeholder="e.g. Background" />
+    </div>
+    <div class="form-group">
+      <label>Linked Attribute</label>
+      <select name="system.attribute">
+        <option value="">None</option>
+        <option value="str" {{#if (eq system.attribute "str")}}selected{{/if}}>Strength</option>
+        <option value="agi" {{#if (eq system.attribute "agi")}}selected{{/if}}>Agility</option>
+        <option value="con" {{#if (eq system.attribute "con")}}selected{{/if}}>Constitution</option>
+        <option value="int" {{#if (eq system.attribute "int")}}selected{{/if}}>Intelligence</option>
+        <option value="wil" {{#if (eq system.attribute "wil")}}selected{{/if}}>Willpower</option>
+      </select>
+    </div>
+    {{/if}}
+
+    <!-- Description (all types) -->
+    <div class="form-group full-width">
+      <label>Description</label>
+      <div class="editor-wrapper">
+        {{editor enrichedDescription target="system.description" button=true editable=isEditable}}
+      </div>
+    </div>
+  </div>
+</div>

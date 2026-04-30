@@ -1,0 +1,81 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+  <div class="attributes-grid">
+    <!-- Attributes -->
+    <div class="stat-block">
+      <h3 class="block-title">Attributes</h3>
+      {{#each attributeList}}
+      <div class="attr-row">
+        <span class="attr-label" data-action="rollAttribute" data-attribute="{{key}}" title="Click to roll {{label}}">
+          {{label}}
+        </span>
+        <input type="number" name="system.attributes.{{key}}" value="{{value}}"
+               class="attr-input {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}" />
+      </div>
+      {{/each}}
+    </div>
+
+    <!-- Perception -->
+    <div class="stat-block">
+      <h3 class="block-title">Perception</h3>
+      {{#each perceptionList}}
+      <div class="attr-row">
+        <span class="attr-label" data-action="rollPerception" data-perception="{{key}}" title="Click to roll {{label}}">
+          {{label}}
+        </span>
+        <input type="number" name="system.perception.{{key}}" value="{{value}}"
+               class="attr-input {{#if (gt value 0)}}positive{{else if (lt value 0)}}negative{{/if}}" />
+      </div>
+      {{/each}}
+    </div>
+
+    <!-- Defence Thresholds -->
+    <div class="stat-block">
+      <h3 class="block-title">Defence Thresholds</h3>
+      {{#each defenceThresholds}}
+      <div class="threshold-row">
+        <span class="threshold-label">{{label}}</span>
+        <span class="threshold-value">{{value}}</span>
+        <span class="threshold-formula">Base {{base}} + AGI + AV</span>
+      </div>
+      {{/each}}
+    </div>
+
+    <!-- Movement -->
+    <div class="stat-block">
+      <h3 class="block-title">Movement</h3>
+      <div class="movement-grid">
+        <div class="move-stat">
+          <span class="move-label">Walk</span>
+          <span class="move-value">{{system.movement.walk}} m</span>
+        </div>
+        <div class="move-stat">
+          <span class="move-label">Climb</span>
+          <span class="move-value">{{system.movement.climb}} m</span>
+        </div>
+        <div class="move-stat">
+          <span class="move-label">Swim</span>
+          <span class="move-value">{{system.movement.swim}} m</span>
+        </div>
+        <div class="move-stat">
+          <span class="move-label">High Jump</span>
+          <span class="move-value">{{system.movement.hjump}} m</span>
+        </div>
+        <div class="move-stat">
+          <span class="move-label">Long Jump</span>
+          <span class="move-value">{{system.movement.ljump}} m</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{#if isCharacter}}
+  <div class="stat-block">
+    <h3 class="block-title">Languages</h3>
+    <div class="language-tags">
+      {{#each system.languages}}
+      <span class="lang-tag">{{this}}</span>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+</section>

@@ -1,0 +1,64 @@
+<section class="tab {{ tab.cssClass }}" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+  {{#if isCharacter}}
+  <div class="stat-block wop-block">
+    <h3 class="block-title">Words of Power</h3>
+    <div class="wop-tags">
+      {{#each system.wordsOfPower}}<span class="wop-tag">{{this}}</span>{{/each}}
+      {{#unless system.wordsOfPower.length}}<span class="empty-hint">No Words of Power — drag from compendium to learn</span>{{/unless}}
+    </div>
+  </div>
+  {{/if}}
+
+  <!-- Active Spells (sustained) -->
+  {{#if activeSpells.length}}
+  <div class="stat-block active-spells-block">
+    <h3 class="block-title">Active Spells <span class="drain-badge {{#if (lt manaNet 0)}}negative{{/if}}">Drain: {{manaDrain}}/turn | Net: {{manaNet}}/turn</span></h3>
+    <div class="item-list">
+      {{#each activeSpells}}
+      <div class="item-row spell-row active-spell" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="item-detail">−{{system.manaPerTurn}} mana/turn</span>
+        <a class="equip-toggle equipped" data-action="toggleSpellActive" data-tooltip="Dismiss spell"><i class="fas fa-times"></i></a>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="item-section">
+    <h3 class="section-title">Spells <a class="item-create" data-action="itemCreate" data-type="spell"><i class="fas fa-plus"></i></a></h3>
+    <div class="item-list">
+      {{#each spells}}
+      <div class="item-row spell-row {{#if system._active}}spell-active{{/if}}" data-item-id="{{_id}}">
+        <img class="item-img" src="{{img}}" />
+        <span class="item-name" data-action="itemEdit">{{name}}</span>
+        <span class="spell-tier tier-{{system.tier}}">T{{system.tier}}</span>
+        <span class="item-detail">{{system.school}}</span>
+        <span class="item-detail">{{system.manaCast}}{{#if system.ongoing}}+{{system.manaPerTurn}}/t{{/if}} mana</span>
+        {{#if system.ongoing}}
+        <a class="equip-toggle {{#if system._active}}equipped{{/if}}" data-action="toggleSpellActive" data-tooltip="{{#if system._active}}Dismiss{{else}}Sustain{{/if}}">
+          <i class="fas {{#if system._active}}fa-sun{{else}}fa-moon{{/if}}"></i>
+        </a>
+        {{/if}}
+        <div class="item-controls">
+          <a data-action="castSpell" data-tooltip="Cast"><i class="fas fa-magic"></i></a>
+          <a data-action="itemChat"><i class="fas fa-comment"></i></a>
+          <a data-action="itemEdit"><i class="fas fa-edit"></i></a>
+          <a data-action="itemDelete"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="spell-info">
+    <div class="spell-info-stat"><span class="label">Spell Power</span><span class="value">{{system.combat.spellpower}}</span></div>
+    <div class="spell-info-stat"><span class="label">Spell DC</span><span class="value">{{system.spellDC}}</span></div>
+    <div class="spell-info-stat"><span class="label">Mana</span><span class="value">{{system.mana.value}}/{{system.mana.max}}</span></div>
+    <div class="spell-info-stat"><span class="label">Regen</span><span class="value">{{system.combat.manaregen}}</span></div>
+    {{#if manaDrain}}
+    <div class="spell-info-stat"><span class="label">Drain</span><span class="value" style="color:var(--wop-red)">−{{manaDrain}}</span></div>
+    {{/if}}
+  </div>
+</section>
